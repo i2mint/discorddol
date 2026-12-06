@@ -2,16 +2,18 @@
 
 # About this build
 
-This documentation was built on **2026-10-20 13:33 UTC** from commit <a href="https://github.com/i2mint/discorddol/commit/496f17e0aade7c8b807fb8da324b68325f10b0c0"><code>496f17e</code></a> on branch <code>main</code>, for **discorddol 0.0.6** (from <code>pyproject.toml</code>).
+This documentation was built on **2026-12-06 01:20 UTC** from commit <a href="https://github.com/i2mint/discorddol/commit/45769426fa333dee67e399e1dcf823f378873c15"><code>4576942</code></a> on branch <code>main</code>, for **discorddol 0.0.7** (from <code>pyproject.toml</code>).
 
-#### NOTE
-Nothing suggests a mismatch: the tree was clean at the commit above, and the documented version is the one on PyPI.
+#### WARNING
+The documentation and the package may be misaligned:
+
+- The documented version (0.0.7) is behind the latest release on PyPI (0.0.8): `pip install discorddol` gives newer code than these docs describe.
 
 ## Source
 
 |                     |                                                                                                                                                          |
 |---------------------|----------------------------------------------------------------------------------------------------------------------------------------------------------|
-| Commit              | <a href="https://github.com/i2mint/discorddol/commit/496f17e0aade7c8b807fb8da324b68325f10b0c0"><code>496f17e0aade7c8b807fb8da324b68325f10b0c0</code></a> |
+| Commit              | <a href="https://github.com/i2mint/discorddol/commit/45769426fa333dee67e399e1dcf823f378873c15"><code>45769426fa333dee67e399e1dcf823f378873c15</code></a> |
 | Branch              | <code>main</code>                                                                                                                                        |
 | Tags at this commit | none                                                                                                                                                     |
 | Working tree        | clean                                                                                                                                                    |
@@ -22,18 +24,18 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 |              |                                                                                            |
 |--------------|--------------------------------------------------------------------------------------------|
 | Repository   | <code>i2mint/discorddol</code>                                                             |
-| Run          | <a href="https://github.com/i2mint/discorddol/actions/runs/39431273698">39431273698</a>    |
+| Run          | <a href="https://github.com/i2mint/discorddol/actions/runs/47592484181">47592484181</a>    |
 | Ref          | <code>refs/heads/main</code>                                                               |
-| Event commit | <code>496f17e0aade7c8b807fb8da324b68325f10b0c0</code> (in the history of the built commit) |
+| Event commit | <code>45769426fa333dee67e399e1dcf823f378873c15</code> (in the history of the built commit) |
 
 ## Tools
 
 |          |         |
 |----------|---------|
-| epythet  | 0.2.20  |
+| epythet  | 0.2.26  |
 | Sphinx   | 9.1.1   |
 | docutils | 0.22.4  |
-| Python   | 3.12.15 |
+| Python   | 3.12.16 |
 
 ## Configuration as resolved
 
@@ -49,14 +51,14 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 
 ## Package on PyPI
 
-Latest release: <a href="https://pypi.org/project/discorddol/0.0.6/">0.0.6</a>, the same as the documented version.
+Latest release: <a href="https://pypi.org/project/discorddol/0.0.8/">0.0.8</a>, newer than the documented version (0.0.7).
 
 ## Reproduce
 
 ```bash
 git clone https://github.com/i2mint/discorddol && cd discorddol
-git checkout 496f17e0aade7c8b807fb8da324b68325f10b0c0
-pip install "epythet==0.2.20"
+git checkout 45769426fa333dee67e399e1dcf823f378873c15
+pip install "epythet==0.2.26"
 epythet quickstart . --ignore tests/ scrap/ examples/
 ```
 

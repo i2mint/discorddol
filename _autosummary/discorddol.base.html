@@ -29,7 +29,7 @@
 <meta content="discorddol.base | discorddol" property="og:title"/>
 <meta content="discorddol.base | discorddol" name="twitter:title"/>
 <link href="../_static/pygments.css?v=d75fae25" rel="stylesheet" type="text/css"/>
-<link href="../_static/theme.css?v=d6d7c91b" rel="stylesheet" type="text/css"/>
+<link href="../_static/theme.css?v=009055c6" rel="stylesheet" type="text/css"/>
 <link href="../_static/sphinx_autodoc_typehints.css?v=057ac668" rel="stylesheet" type="text/css"/>
 <link href="../_static/copybutton.css?v=76b2166b" rel="stylesheet" type="text/css"/>
 <link href="../_static/epythet.css?v=b644f836" rel="stylesheet" type="text/css"/>
@@ -171,7 +171,7 @@ promptly, instead of a bot process you have to keep alive and shut down.</p>
 <p class="rubric">Classes</p>
 <table class="autosummary longtable docutils align-default">
 <tbody>
-<tr class="row-odd"><td><p><a class="reference internal" href="#discorddol.base.DiscordRest" title="discorddol.base.DiscordRest"><code class="xref py py-obj docutils literal notranslate"><span class="pre">DiscordRest</span></code></a>(*[, token, message_to_dict])</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#discorddol.base.DiscordRest" title="discorddol.base.DiscordRest"><code class="xref py py-obj docutils literal notranslate"><span class="pre">DiscordRest</span></code></a>(*[, token, message_to_dict, ...])</p></td>
 <td><p>Live Discord backend: discord.py in REST-only mode (login, no gateway).</p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="#discorddol.base.DictBackend" title="discorddol.base.DictBackend"><code class="xref py py-obj docutils literal notranslate"><span class="pre">DictBackend</span></code></a>(*[, guilds, channels, messages, ...])</p></td>
@@ -320,9 +320,16 @@ message’s <code class="docutils literal notranslate"><span class="pre">created
 </dd></dl>
 <dl class="py class">
 <dt class="sig sig-object py" id="discorddol.base.DiscordRest">
-<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">discorddol.base.</span></span><span class="sig-name descname"><span class="pre">DiscordRest</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">*</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">token</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">message_to_dict</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">&lt;function</span> <span class="pre">message_to_dict&gt;</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/discorddol/base.html#DiscordRest"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a @click.prevent="window.navigator.clipboard.writeText($el.href); $el.setAttribute('data-tooltip', 'Copied!'); setTimeout(() =&gt; $el.setAttribute('data-tooltip', 'Copy link to this element'), 2000)" aria-label="Copy link to this element" class="headerlink" data-tooltip="Copy link to this element" href="#discorddol.base.DiscordRest" x-intersect.margin.0%.0%.-70%.0%="activeSection = '#discorddol.base.DiscordRest'">¶</a></dt>
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">discorddol.base.</span></span><span class="sig-name descname"><span class="pre">DiscordRest</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">*</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">token</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">message_to_dict</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">&lt;function</span> <span class="pre">message_to_dict&gt;</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">client_factory</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/discorddol/base.html#DiscordRest"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a @click.prevent="window.navigator.clipboard.writeText($el.href); $el.setAttribute('data-tooltip', 'Copied!'); setTimeout(() =&gt; $el.setAttribute('data-tooltip', 'Copy link to this element'), 2000)" aria-label="Copy link to this element" class="headerlink" data-tooltip="Copy link to this element" href="#discorddol.base.DiscordRest" x-intersect.margin.0%.0%.-70%.0%="activeSection = '#discorddol.base.DiscordRest'">¶</a></dt>
 <dd><p>Bases: <a class="reference external" href="https://docs.python.org/3/builtins/functions.html#object" rel="nofollow noopener" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">object</span></code><svg fill="currentColor" height="1em" stroke="none" viewbox="0 96 960 960" width="1em" xmlns="http://www.w3.org/2000/svg"><path d="M188 868q-11-11-11-28t11-28l436-436H400q-17 0-28.5-11.5T360 336q0-17 11.5-28.5T400 296h320q17 0 28.5 11.5T760 336v320q0 17-11.5 28.5T720 696q-17 0-28.5-11.5T680 656V432L244 868q-11 11-28 11t-28-11Z"></path></svg></a></p>
 <p>Live Discord backend: discord.py in REST-only mode (login, no gateway).</p>
+<p>Each call logs in, runs and closes by default. Use the backend as a context
+manager to log in once and run every call on one event loop, which is what a
+large export wants (<code class="docutils literal notranslate"><span class="pre">export_guild</span></code> does it for you):</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><code><span id="line-1"><span class="gp">&gt;&gt;&gt; </span><span class="k">with</span> <span class="n">DiscordRest</span><span class="p">(</span><span class="n">token</span><span class="o">=</span><span class="s1">'fake'</span><span class="p">)</span> <span class="k">as</span> <span class="n">backend</span><span class="p">:</span>
+</span><span id="line-2"><span class="gp">... </span>    <span class="n">backend</span><span class="o">.</span><span class="n">guilds</span><span class="p">();</span> <span class="n">backend</span><span class="o">.</span><span class="n">channels</span><span class="p">(</span><span class="s1">'1'</span><span class="p">)</span>
+</span></code></pre></div>
+</div>
 <div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><code><span id="line-1"><span class="gp">&gt;&gt;&gt; </span><span class="n">backend</span> <span class="o">=</span> <span class="n">DiscordRest</span><span class="p">(</span><span class="n">token</span><span class="o">=</span><span class="s1">'fake'</span><span class="p">)</span>  <span class="c1"># no network happens until a call is made</span>
 </span><span id="line-2"><span class="gp">&gt;&gt;&gt; </span><span class="n">backend</span><span class="o">.</span><span class="n">token</span>
 </span><span id="line-3"><span class="go">'fake'</span>
@@ -367,6 +374,16 @@ server channel (with its <code class="docutils literal notranslate"><span class=
 </dl>
 </dd></dl>
 <dl class="py method">
+<dt class="sig sig-object py" id="discorddol.base.DiscordRest.close">
+<span class="sig-name descname"><span class="pre">close</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="../_modules/discorddol/base.html#DiscordRest.close"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a @click.prevent="window.navigator.clipboard.writeText($el.href); $el.setAttribute('data-tooltip', 'Copied!'); setTimeout(() =&gt; $el.setAttribute('data-tooltip', 'Copy link to this element'), 2000)" aria-label="Copy link to this element" class="headerlink" data-tooltip="Copy link to this element" href="#discorddol.base.DiscordRest.close" x-intersect.margin.0%.0%.-70%.0%="activeSection = '#discorddol.base.DiscordRest.close'">¶</a></dt>
+<dd><p>Release one hold on the session; the last release closes the client and loop.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><span class="highlight sphinx_autodoc_typehints-value"><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" rel="nofollow noopener" title="(in Python v3.15)"><code class="xref py py-obj docutils literal notranslate"><span class="kc"><span class="pre">None</span></span></code><svg fill="currentColor" height="1em" stroke="none" viewbox="0 96 960 960" width="1em" xmlns="http://www.w3.org/2000/svg"><path d="M188 868q-11-11-11-28t11-28l436-436H400q-17 0-28.5-11.5T360 336q0-17 11.5-28.5T400 296h320q17 0 28.5 11.5T760 336v320q0 17-11.5 28.5T720 696q-17 0-28.5-11.5T680 656V432L244 868q-11 11-28 11t-28-11Z"></path></svg></a></span></span></p>
+</dd>
+</dl>
+</dd></dl>
+<dl class="py method">
 <dt class="sig sig-object py" id="discorddol.base.DiscordRest.guilds">
 <span class="sig-name descname"><span class="pre">guilds</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="../_modules/discorddol/base.html#DiscordRest.guilds"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a @click.prevent="window.navigator.clipboard.writeText($el.href); $el.setAttribute('data-tooltip', 'Copied!'); setTimeout(() =&gt; $el.setAttribute('data-tooltip', 'Copy link to this element'), 2000)" aria-label="Copy link to this element" class="headerlink" data-tooltip="Copy link to this element" href="#discorddol.base.DiscordRest.guilds" x-intersect.margin.0%.0%.-70%.0%="activeSection = '#discorddol.base.DiscordRest.guilds'">¶</a></dt>
 <dd><p>List servers the bot has been added to.</p>
@@ -385,6 +402,19 @@ message already stored works as a cursor.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Return type<span class="colon">:</span></dt>
 <dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" rel="nofollow noopener" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">list</span></code><svg fill="currentColor" height="1em" stroke="none" viewbox="0 96 960 960" width="1em" xmlns="http://www.w3.org/2000/svg"><path d="M188 868q-11-11-11-28t11-28l436-436H400q-17 0-28.5-11.5T360 336q0-17 11.5-28.5T400 296h320q17 0 28.5 11.5T760 336v320q0 17-11.5 28.5T720 696q-17 0-28.5-11.5T680 656V432L244 868q-11 11-28 11t-28-11Z"></path></svg></a>[<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" rel="nofollow noopener" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">dict</span></code><svg fill="currentColor" height="1em" stroke="none" viewbox="0 96 960 960" width="1em" xmlns="http://www.w3.org/2000/svg"><path d="M188 868q-11-11-11-28t11-28l436-436H400q-17 0-28.5-11.5T360 336q0-17 11.5-28.5T400 296h320q17 0 28.5 11.5T760 336v320q0 17-11.5 28.5T720 696q-17 0-28.5-11.5T680 656V432L244 868q-11 11-28 11t-28-11Z"></path></svg></a>]</span></p>
+</dd>
+</dl>
+</dd></dl>
+<dl class="py method">
+<dt class="sig sig-object py" id="discorddol.base.DiscordRest.open">
+<span class="sig-name descname"><span class="pre">open</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="../_modules/discorddol/base.html#DiscordRest.open"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a @click.prevent="window.navigator.clipboard.writeText($el.href); $el.setAttribute('data-tooltip', 'Copied!'); setTimeout(() =&gt; $el.setAttribute('data-tooltip', 'Copy link to this element'), 2000)" aria-label="Copy link to this element" class="headerlink" data-tooltip="Copy link to this element" href="#discorddol.base.DiscordRest.open" x-intersect.margin.0%.0%.-70%.0%="activeSection = '#discorddol.base.DiscordRest.open'">¶</a></dt>
+<dd><p>Log in once and keep one client and event loop for every call until
+<a class="reference internal" href="#discorddol.base.DiscordRest.close" title="discorddol.base.DiscordRest.close"><code class="xref py py-meth docutils literal notranslate"><span class="pre">close()</span></code></a>. Nested <code class="docutils literal notranslate"><span class="pre">open</span></code> calls share the session; it closes when the
+last one does. Without a session each call logs in and closes by itself.
+The methods are synchronous: never call them from inside a running event loop.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><a class="reference internal" href="#discorddol.base.DiscordRest" title="discorddol.base.DiscordRest"><code class="xref py py-class docutils literal notranslate"><span class="pre">DiscordRest</span></code></a></span></p>
 </dd>
 </dl>
 </dd></dl>
@@ -568,8 +598,10 @@ Discord holds a forward: a snapshot of the original).</p>
 <li><a :data-current="activeSection === '#discorddol.base.DiscordRest.archived_threads'" class="reference internal" href="#discorddol.base.DiscordRest.archived_threads"><code class="docutils literal notranslate"><span class="pre">DiscordRest.archived_threads()</span></code></a></li>
 <li><a :data-current="activeSection === '#discorddol.base.DiscordRest.channel'" class="reference internal" href="#discorddol.base.DiscordRest.channel"><code class="docutils literal notranslate"><span class="pre">DiscordRest.channel()</span></code></a></li>
 <li><a :data-current="activeSection === '#discorddol.base.DiscordRest.channels'" class="reference internal" href="#discorddol.base.DiscordRest.channels"><code class="docutils literal notranslate"><span class="pre">DiscordRest.channels()</span></code></a></li>
+<li><a :data-current="activeSection === '#discorddol.base.DiscordRest.close'" class="reference internal" href="#discorddol.base.DiscordRest.close"><code class="docutils literal notranslate"><span class="pre">DiscordRest.close()</span></code></a></li>
 <li><a :data-current="activeSection === '#discorddol.base.DiscordRest.guilds'" class="reference internal" href="#discorddol.base.DiscordRest.guilds"><code class="docutils literal notranslate"><span class="pre">DiscordRest.guilds()</span></code></a></li>
 <li><a :data-current="activeSection === '#discorddol.base.DiscordRest.messages'" class="reference internal" href="#discorddol.base.DiscordRest.messages"><code class="docutils literal notranslate"><span class="pre">DiscordRest.messages()</span></code></a></li>
+<li><a :data-current="activeSection === '#discorddol.base.DiscordRest.open'" class="reference internal" href="#discorddol.base.DiscordRest.open"><code class="docutils literal notranslate"><span class="pre">DiscordRest.open()</span></code></a></li>
 <li><a :data-current="activeSection === '#discorddol.base.DiscordRest.send_message'" class="reference internal" href="#discorddol.base.DiscordRest.send_message"><code class="docutils literal notranslate"><span class="pre">DiscordRest.send_message()</span></code></a></li>
 <li><a :data-current="activeSection === '#discorddol.base.DiscordRest.threads'" class="reference internal" href="#discorddol.base.DiscordRest.threads"><code class="docutils literal notranslate"><span class="pre">DiscordRest.threads()</span></code></a></li>
 <li><a :data-current="activeSection === '#discorddol.base.DiscordRest.token'" class="reference internal" href="#discorddol.base.DiscordRest.token"><code class="docutils literal notranslate"><span class="pre">DiscordRest.token</span></code></a></li>
@@ -596,11 +628,11 @@ Discord holds a forward: a snapshot of the original).</p>
 </div>
 </footer>
 </div>
-<script src="../_static/documentation_options.js?v=1fd71caa"></script>
+<script src="../_static/documentation_options.js?v=bbaf98b3"></script>
 <script src="../_static/doctools.js?v=fd6eb6e6"></script>
 <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
 <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
 <script src="../_static/copybutton.js?v=fd10adb8"></script>
-<script defer="defer" src="../_static/theme.js?v=5db23cf8"></script>
+<script defer="defer" src="../_static/theme.js?v=49cc6205"></script>
 </body>
 </html>

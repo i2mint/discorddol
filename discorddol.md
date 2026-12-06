@@ -1,4 +1,4 @@
-> built 2026-10-20 13:33 UTC from 496f17e (main) · discorddol 0.0.6. Details: build_info.json
+> built 2026-12-06 01:20 UTC from 4576942 (main) · discorddol 0.0.7. Details: build_info.json
 
 # index.html.md
 
@@ -163,6 +163,8 @@ Four seams, each one keyword argument:
 
 `export_guild` takes the same `token` and `backend`.
 
+Each `DiscordRest` call logs in, runs and closes on its own. To log in once and run many calls on one event loop, use the backend as a context manager (`with DiscordRest(token=...) as backend: ...`); `export_guild` does this for a `DiscordRest` backend, the default included.
+
 `DictBackend` is a real backend, not a mock, which is what makes the test suite runnable without credentials:
 
 ```python
@@ -237,7 +239,7 @@ promptly, instead of a bot process you have to keep alive and shut down.
 
 ### Classes
 
-| [`DiscordRest`](_autosummary/discorddol.base.html.md#discorddol.base.DiscordRest)(\*[, token, message_to_dict])          | Live Discord backend: discord.py in REST-only mode (login, no gateway).                                   |
+| [`DiscordRest`](_autosummary/discorddol.base.html.md#discorddol.base.DiscordRest)(\*[, token, message_to_dict, ...])     | Live Discord backend: discord.py in REST-only mode (login, no gateway).                                   |
 |-----------------------------------------------------------------------------------------------------|-----------------------------------------------------------------------------------------------------------|
 | [`DictBackend`](_autosummary/discorddol.base.html.md#discorddol.base.DictBackend)(\*[, guilds, channels, messages, ...]) | In-memory backend over plain dicts.                                                                       |
 | [`Channels`](_autosummary/discorddol.base.html.md#discorddol.base.Channels)(guild_id, \*[, backend, token, ...])      | Mapping of one guild's channels: key -> list of message dicts.                                            |
@@ -363,11 +365,20 @@ message’s `created_at`. Other keyword arguments are accepted and ignored.
 * **Return type:**
   [`list`](https://docs.python.org/3/builtins/stdtypes.html#list)[[`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)]
 
-### *class* discorddol.base.DiscordRest(\*, token=None, message_to_dict=<function message_to_dict>)
+### *class* discorddol.base.DiscordRest(\*, token=None, message_to_dict=<function message_to_dict>, client_factory=None)
 
 Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
 
 Live Discord backend: discord.py in REST-only mode (login, no gateway).
+
+Each call logs in, runs and closes by default. Use the backend as a context
+manager to log in once and run every call on one event loop, which is what a
+large export wants (`export_guild` does it for you):
+
+```pycon
+>>> with DiscordRest(token='fake') as backend:
+...     backend.guilds(); backend.channels('1')
+```
 
 ```pycon
 >>> backend = DiscordRest(token='fake')  # no network happens until a call is made
@@ -404,6 +415,13 @@ List a guild’s channels, including its currently active threads.
 * **Return type:**
   [`list`](https://docs.python.org/3/builtins/stdtypes.html#list)[[`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)]
 
+#### close()
+
+Release one hold on the session; the last release closes the client and loop.
+
+* **Return type:**
+  [`None`](https://docs.python.org/3/builtins/constants.html#None)
+
 #### guilds()
 
 List servers the bot has been added to.
@@ -420,6 +438,16 @@ message already stored works as a cursor.
 
 * **Return type:**
   [`list`](https://docs.python.org/3/builtins/stdtypes.html#list)[[`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)]
+
+#### open()
+
+Log in once and keep one client and event loop for every call until
+[`close()`](_autosummary/discorddol.base.html.md#discorddol.base.DiscordRest.close). Nested `open` calls share the session; it closes when the
+last one does. Without a session each call logs in and closes by itself.
+The methods are synchronous: never call them from inside a running event loop.
+
+* **Return type:**
+  [`DiscordRest`](_autosummary/discorddol.base.html.md#discorddol.base.DiscordRest)
 
 #### send_message(channel_id, text, , allowed_mentions=None, reply_to=None)
 
@@ -797,7 +825,7 @@ no undelete, but the desktop client’s on-disk cache still holds attachments it
 | [`Guilds`](_autosummary/discorddol.html.md#discorddol.Guilds)(\*[, backend, token, cache_store])          | Mapping of the servers the bot can see: key -> [`Channels`](_autosummary/discorddol.html.md#discorddol.Channels).   |
 |-----------------------------------------------------------------------------------------------------|-------------------------------------------------------------------------------------------------------------|
 | [`Channels`](_autosummary/discorddol.html.md#discorddol.Channels)(guild_id, \*[, backend, token, ...])      | Mapping of one guild's channels: key -> list of message dicts.                                              |
-| [`DiscordRest`](_autosummary/discorddol.html.md#discorddol.DiscordRest)(\*[, token, message_to_dict])          | Live Discord backend: discord.py in REST-only mode (login, no gateway).                                     |
+| [`DiscordRest`](_autosummary/discorddol.html.md#discorddol.DiscordRest)(\*[, token, message_to_dict, ...])     | Live Discord backend: discord.py in REST-only mode (login, no gateway).                                     |
 | [`DictBackend`](_autosummary/discorddol.html.md#discorddol.DictBackend)(\*[, guilds, channels, messages, ...]) | In-memory backend over plain dicts.                                                                         |
 | [`ChannelLogs`](_autosummary/discorddol.html.md#discorddol.ChannelLogs)(rootdir)                               | Mapping: channel id -> that channel's exported messages, one JSONL file each.                               |
 | [`CachedAttachments`](_autosummary/discorddol.html.md#discorddol.CachedAttachments)(\*[, cache_dir])                 | Mapping: channel id -> list of cached attachment records on this machine.                                   |
@@ -972,11 +1000,20 @@ message’s `created_at`. Other keyword arguments are accepted and ignored.
 * **Return type:**
   [`list`](https://docs.python.org/3/builtins/stdtypes.html#list)[[`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)]
 
-### *class* discorddol.DiscordRest(\*, token=None, message_to_dict=<function message_to_dict>)
+### *class* discorddol.DiscordRest(\*, token=None, message_to_dict=<function message_to_dict>, client_factory=None)
 
 Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
 
 Live Discord backend: discord.py in REST-only mode (login, no gateway).
+
+Each call logs in, runs and closes by default. Use the backend as a context
+manager to log in once and run every call on one event loop, which is what a
+large export wants (`export_guild` does it for you):
+
+```pycon
+>>> with DiscordRest(token='fake') as backend:
+...     backend.guilds(); backend.channels('1')
+```
 
 ```pycon
 >>> backend = DiscordRest(token='fake')  # no network happens until a call is made
@@ -1013,6 +1050,13 @@ List a guild’s channels, including its currently active threads.
 * **Return type:**
   [`list`](https://docs.python.org/3/builtins/stdtypes.html#list)[[`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)]
 
+#### close()
+
+Release one hold on the session; the last release closes the client and loop.
+
+* **Return type:**
+  [`None`](https://docs.python.org/3/builtins/constants.html#None)
+
 #### guilds()
 
 List servers the bot has been added to.
@@ -1029,6 +1073,16 @@ message already stored works as a cursor.
 
 * **Return type:**
   [`list`](https://docs.python.org/3/builtins/stdtypes.html#list)[[`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)]
+
+#### open()
+
+Log in once and keep one client and event loop for every call until
+[`close()`](_autosummary/discorddol.html.md#discorddol.DiscordRest.close). Nested `open` calls share the session; it closes when the
+last one does. Without a session each call logs in and closes by itself.
+The methods are synchronous: never call them from inside a running event loop.
+
+* **Return type:**
+  [`DiscordRest`](_autosummary/discorddol.base.html.md#discorddol.base.DiscordRest)
 
 #### send_message(channel_id, text, , allowed_mentions=None, reply_to=None)
 
@@ -1530,16 +1584,18 @@ Render a channel as readable transcript text – the form to feed an LLM.
 
 # About this build
 
-This documentation was built on **2026-10-20 13:33 UTC** from commit <a href="https://github.com/i2mint/discorddol/commit/496f17e0aade7c8b807fb8da324b68325f10b0c0"><code>496f17e</code></a> on branch <code>main</code>, for **discorddol 0.0.6** (from <code>pyproject.toml</code>).
+This documentation was built on **2026-12-06 01:20 UTC** from commit <a href="https://github.com/i2mint/discorddol/commit/45769426fa333dee67e399e1dcf823f378873c15"><code>4576942</code></a> on branch <code>main</code>, for **discorddol 0.0.7** (from <code>pyproject.toml</code>).
 
-#### NOTE
-Nothing suggests a mismatch: the tree was clean at the commit above, and the documented version is the one on PyPI.
+#### WARNING
+The documentation and the package may be misaligned:
+
+- The documented version (0.0.7) is behind the latest release on PyPI (0.0.8): `pip install discorddol` gives newer code than these docs describe.
 
 ## Source
 
 |                     |                                                                                                                                                          |
 |---------------------|----------------------------------------------------------------------------------------------------------------------------------------------------------|
-| Commit              | <a href="https://github.com/i2mint/discorddol/commit/496f17e0aade7c8b807fb8da324b68325f10b0c0"><code>496f17e0aade7c8b807fb8da324b68325f10b0c0</code></a> |
+| Commit              | <a href="https://github.com/i2mint/discorddol/commit/45769426fa333dee67e399e1dcf823f378873c15"><code>45769426fa333dee67e399e1dcf823f378873c15</code></a> |
 | Branch              | <code>main</code>                                                                                                                                        |
 | Tags at this commit | none                                                                                                                                                     |
 | Working tree        | clean                                                                                                                                                    |
@@ -1550,18 +1606,18 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 |              |                                                                                            |
 |--------------|--------------------------------------------------------------------------------------------|
 | Repository   | <code>i2mint/discorddol</code>                                                             |
-| Run          | <a href="https://github.com/i2mint/discorddol/actions/runs/39431273698">39431273698</a>    |
+| Run          | <a href="https://github.com/i2mint/discorddol/actions/runs/47592484181">47592484181</a>    |
 | Ref          | <code>refs/heads/main</code>                                                               |
-| Event commit | <code>496f17e0aade7c8b807fb8da324b68325f10b0c0</code> (in the history of the built commit) |
+| Event commit | <code>45769426fa333dee67e399e1dcf823f378873c15</code> (in the history of the built commit) |
 
 ## Tools
 
 |          |         |
 |----------|---------|
-| epythet  | 0.2.20  |
+| epythet  | 0.2.26  |
 | Sphinx   | 9.1.1   |
 | docutils | 0.22.4  |
-| Python   | 3.12.15 |
+| Python   | 3.12.16 |
 
 ## Configuration as resolved
 
@@ -1577,14 +1633,14 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 
 ## Package on PyPI
 
-Latest release: <a href="https://pypi.org/project/discorddol/0.0.6/">0.0.6</a>, the same as the documented version.
+Latest release: <a href="https://pypi.org/project/discorddol/0.0.8/">0.0.8</a>, newer than the documented version (0.0.7).
 
 ## Reproduce
 
 ```bash
 git clone https://github.com/i2mint/discorddol && cd discorddol
-git checkout 496f17e0aade7c8b807fb8da324b68325f10b0c0
-pip install "epythet==0.2.20"
+git checkout 45769426fa333dee67e399e1dcf823f378873c15
+pip install "epythet==0.2.26"
 epythet quickstart . --ignore tests/ scrap/ examples/
 ```
 

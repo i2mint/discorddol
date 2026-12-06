@@ -29,7 +29,7 @@
 <meta content="discorddol" property="og:title"/>
 <meta content="discorddol" name="twitter:title"/>
 <link href="_static/pygments.css?v=d75fae25" rel="stylesheet" type="text/css"/>
-<link href="_static/theme.css?v=d6d7c91b" rel="stylesheet" type="text/css"/>
+<link href="_static/theme.css?v=009055c6" rel="stylesheet" type="text/css"/>
 <link href="_static/sphinx_autodoc_typehints.css?v=057ac668" rel="stylesheet" type="text/css"/>
 <link href="_static/copybutton.css?v=76b2166b" rel="stylesheet" type="text/css"/>
 <link href="_static/epythet.css?v=b644f836" rel="stylesheet" type="text/css"/>
@@ -276,6 +276,7 @@
 </tbody>
 </table>
 <p><code class="docutils literal notranslate"><span class="pre">export_guild</span></code> takes the same <code class="docutils literal notranslate"><span class="pre">token</span></code> and <code class="docutils literal notranslate"><span class="pre">backend</span></code>.</p>
+<p>Each <code class="docutils literal notranslate"><span class="pre">DiscordRest</span></code> call logs in, runs and closes on its own. To log in once and run many calls on one event loop, use the backend as a context manager (<code class="docutils literal notranslate"><span class="pre">with</span> <span class="pre">DiscordRest(token=...)</span> <span class="pre">as</span> <span class="pre">backend:</span> <span class="pre">...</span></code>); <code class="docutils literal notranslate"><span class="pre">export_guild</span></code> does this for a <code class="docutils literal notranslate"><span class="pre">DiscordRest</span></code> backend, the default included.</p>
 <p><code class="docutils literal notranslate"><span class="pre">DictBackend</span></code> is a real backend, not a mock, which is what makes the test suite runnable without credentials:</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><code><span id="line-1"><span class="kn">from</span><span class="w"> </span><span class="nn">discorddol</span><span class="w"> </span><span class="kn">import</span> <span class="n">Channels</span><span class="p">,</span> <span class="n">DictBackend</span>
 </span><span id="line-2">
@@ -299,7 +300,7 @@
 
 </section>
 </section>
-<p class="epythet-provenance" style="font-size:.8em;opacity:.65;margin-top:2.5em;text-align:right">built 2026-10-20 13:33 UTC from <a href="https://github.com/i2mint/discorddol/commit/496f17e0aade7c8b807fb8da324b68325f10b0c0">496f17e</a> (main) · discorddol 0.0.6 · <a href="about-this-build.html">about this build</a></p>
+<p class="epythet-provenance" style="font-size:.8em;opacity:.65;margin-top:2.5em;text-align:right">built 2026-12-06 01:20 UTC from <a href="https://github.com/i2mint/discorddol/commit/45769426fa333dee67e399e1dcf823f378873c15">4576942</a> (main) · discorddol 0.0.7 · <a href="about-this-build.html">about this build</a></p>
 </div></div><aside class="hidden text-sm xl:block" id="right-sidebar">
 <div class="sticky top-16 -mt-10 max-h-[calc(100vh-5rem)] h-full overflow-y-auto pt-6 space-y-2"><p class="font-medium">On this page</p>
 <ul>
@@ -323,11 +324,11 @@
 </div>
 </footer>
 </div>
-<script src="_static/documentation_options.js?v=1fd71caa"></script>
+<script src="_static/documentation_options.js?v=bbaf98b3"></script>
 <script src="_static/doctools.js?v=fd6eb6e6"></script>
 <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
 <script src="_static/clipboard.min.js?v=a7894cd8"></script>
 <script src="_static/copybutton.js?v=fd10adb8"></script>
-<script defer="defer" src="_static/theme.js?v=5db23cf8"></script>
+<script defer="defer" src="_static/theme.js?v=49cc6205"></script>
 </body>
 </html>

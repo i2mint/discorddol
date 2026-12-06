@@ -45,7 +45,7 @@ promptly, instead of a bot process you have to keep alive and shut down.
 
 ### Classes
 
-| [`DiscordRest`](#discorddol.base.DiscordRest)(\*[, token, message_to_dict])          | Live Discord backend: discord.py in REST-only mode (login, no gateway).                                   |
+| [`DiscordRest`](#discorddol.base.DiscordRest)(\*[, token, message_to_dict, ...])     | Live Discord backend: discord.py in REST-only mode (login, no gateway).                                   |
 |-----------------------------------------------------------------------------------------------------|-----------------------------------------------------------------------------------------------------------|
 | [`DictBackend`](#discorddol.base.DictBackend)(\*[, guilds, channels, messages, ...]) | In-memory backend over plain dicts.                                                                       |
 | [`Channels`](#discorddol.base.Channels)(guild_id, \*[, backend, token, ...])      | Mapping of one guild's channels: key -> list of message dicts.                                            |
@@ -171,11 +171,20 @@ message’s `created_at`. Other keyword arguments are accepted and ignored.
 * **Return type:**
   [`list`](https://docs.python.org/3/builtins/stdtypes.html#list)[[`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)]
 
-### *class* discorddol.base.DiscordRest(\*, token=None, message_to_dict=<function message_to_dict>)
+### *class* discorddol.base.DiscordRest(\*, token=None, message_to_dict=<function message_to_dict>, client_factory=None)
 
 Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
 
 Live Discord backend: discord.py in REST-only mode (login, no gateway).
+
+Each call logs in, runs and closes by default. Use the backend as a context
+manager to log in once and run every call on one event loop, which is what a
+large export wants (`export_guild` does it for you):
+
+```pycon
+>>> with DiscordRest(token='fake') as backend:
+...     backend.guilds(); backend.channels('1')
+```
 
 ```pycon
 >>> backend = DiscordRest(token='fake')  # no network happens until a call is made
@@ -212,6 +221,13 @@ List a guild’s channels, including its currently active threads.
 * **Return type:**
   [`list`](https://docs.python.org/3/builtins/stdtypes.html#list)[[`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)]
 
+#### close()
+
+Release one hold on the session; the last release closes the client and loop.
+
+* **Return type:**
+  [`None`](https://docs.python.org/3/builtins/constants.html#None)
+
 #### guilds()
 
 List servers the bot has been added to.
@@ -228,6 +244,16 @@ message already stored works as a cursor.
 
 * **Return type:**
   [`list`](https://docs.python.org/3/builtins/stdtypes.html#list)[[`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)]
+
+#### open()
+
+Log in once and keep one client and event loop for every call until
+[`close()`](#discorddol.base.DiscordRest.close). Nested `open` calls share the session; it closes when the
+last one does. Without a session each call logs in and closes by itself.
+The methods are synchronous: never call them from inside a running event loop.
+
+* **Return type:**
+  [`DiscordRest`](#discorddol.base.DiscordRest)
 
 #### send_message(channel_id, text, , allowed_mentions=None, reply_to=None)
 
