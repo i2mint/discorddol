@@ -40,12 +40,12 @@ import errno
 import json
 import os
 from collections.abc import Mapping
-from contextlib import contextmanager
+from contextlib import contextmanager, nullcontext
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Callable, Iterable, Iterator, Optional
 
-from .base import NO_HISTORY_KINDS, Backend, NotFound, _dflt_backend, channel_kind
+from .base import NO_HISTORY_KINDS, Backend, DiscordRest, NotFound, _dflt_backend, channel_kind
 
 __all__ = [
     "export_guild",
@@ -327,6 +327,33 @@ def export_guild(
     [('Community', 'category: it groups other channels and holds no messages')]
     """
     backend = _dflt_backend(backend, token)
+    with backend if isinstance(backend, DiscordRest) else nullcontext():
+        return _export_guild(
+            backend,
+            guild_id,
+            out_dir,
+            guild_name=guild_name,
+            page_size=page_size,
+            private_threads=private_threads,
+            preflight=preflight,
+            sample_size=sample_size,
+            log=log,
+        )
+
+
+def _export_guild(
+    backend,
+    guild_id,
+    out_dir,
+    *,
+    guild_name,
+    page_size,
+    private_threads,
+    preflight,
+    sample_size,
+    log,
+) -> dict:
+    """The export itself, on a backend that is already open."""
     out_dir = Path(out_dir).expanduser()
     log = log or (lambda line: None)
     parents, threads_by_parent, skipped = _plan(backend.channels(guild_id))

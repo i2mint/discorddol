@@ -27,8 +27,10 @@ promptly, instead of a bot process you have to keep alive and shut down.
 from __future__ import annotations
 
 import asyncio
+import contextlib
 import operator
 import os
+import threading
 from collections.abc import Mapping
 from datetime import datetime
 from typing import Any, Callable, Iterator, MutableMapping, Optional, Protocol, Union
@@ -379,8 +381,36 @@ def _send_kwargs(channel_id, *, allowed_mentions=None, reply_to=None) -> dict:
     return kwargs
 
 
+def _close_loop(loop) -> None:
+    """Close ``loop`` the way ``asyncio.run`` does: cancel what is left, finish async
+    generators and the default executor, then close."""
+    try:
+        pending = asyncio.all_tasks(loop)
+        for task in pending:
+            task.cancel()
+        if pending:
+            loop.run_until_complete(asyncio.gather(*pending, return_exceptions=True))
+        loop.run_until_complete(loop.shutdown_asyncgens())
+        loop.run_until_complete(loop.shutdown_default_executor())
+    finally:
+        loop.close()
+
+
+def _rest_only_client():
+    import discord
+
+    return discord.Client(intents=discord.Intents.none())
+
+
 class DiscordRest:
     """Live Discord backend: discord.py in REST-only mode (login, no gateway).
+
+    Each call logs in, runs and closes by default. Use the backend as a context
+    manager to log in once and run every call on one event loop, which is what a
+    large export wants (``export_guild`` does it for you):
+
+    >>> with DiscordRest(token='fake') as backend:  # doctest: +SKIP
+    ...     backend.guilds(); backend.channels('1')
 
     >>> backend = DiscordRest(token='fake')  # no network happens until a call is made
     >>> backend.token
@@ -392,9 +422,14 @@ class DiscordRest:
         *,
         token: Optional[str] = None,
         message_to_dict: Callable[[Any], dict] = message_to_dict,
+        client_factory: Optional[Callable[[], Any]] = None,
     ):
         self._token = token
         self.message_to_dict = message_to_dict
+        self._client_factory = client_factory or _rest_only_client
+        self._session = None  # (event loop, logged-in client) while open
+        self._depth = 0  # how many ``with`` blocks (or open() calls) hold the session
+        self._lock = threading.RLock()
 
     @property
     def token(self) -> str:
@@ -403,24 +438,82 @@ class DiscordRest:
             self._token = get_token()
         return self._token
 
-    def _run(self, coro_factory):
-        """Log in, run one interaction, close. No gateway connection is opened.
+    # -- session: log in once, one event loop, close at the end -------------------
 
-        Discord's 403 and 404 are re-raised as :class:`Forbidden` and :class:`NotFound`,
-        so callers can handle them without importing discord.py.
+    def open(self) -> "DiscordRest":
+        """Log in once and keep one client and event loop for every call until
+        :meth:`close`. Nested ``open`` calls share the session; it closes when the
+        last one does. Without a session each call logs in and closes by itself.
+        The methods are synchronous: never call them from inside a running event loop."""
+        with self._lock:
+            if self._session is None:
+                loop = asyncio.new_event_loop()
+                client = self._client_factory()
+                try:
+                    loop.run_until_complete(client.login(self.token))
+                except BaseException:
+                    with contextlib.suppress(Exception):  # the login error is the one to see
+                        loop.run_until_complete(client.close())
+                    loop.close()
+                    raise
+                self._session = (loop, client)
+            self._depth += 1
+        return self
+
+    def close(self) -> None:
+        """Release one hold on the session; the last release closes the client and loop."""
+        with self._lock:
+            if self._session is None:
+                return
+            self._depth -= 1
+            if self._depth > 0:
+                return
+            loop, client = self._session
+            self._session = None
+            try:
+                loop.run_until_complete(client.close())
+            finally:
+                _close_loop(loop)
+
+    def __getstate__(self):
+        state = dict(self.__dict__)
+        state.update(_session=None, _depth=0, _lock=None)  # a session is not picklable
+        return state
+
+    def __setstate__(self, state):
+        self.__dict__.update(state)
+        self._lock = threading.RLock()
+
+    def __enter__(self) -> "DiscordRest":
+        return self.open()
+
+    def __exit__(self, *exc_info) -> None:
+        self.close()
+
+    def _run(self, coro_factory):
+        """Run one interaction: on the open session, else log in, run, close.
+
+        No gateway connection is opened. Discord's 403 and 404 are re-raised as
+        :class:`Forbidden` and :class:`NotFound`, so callers can handle them without
+        importing discord.py.
         """
         import discord
 
-        token = self.token
+        token = self.token  # read first, so a missing token fails outside the event loop
 
-        async def main():
-            client = discord.Client(intents=discord.Intents.none())
+        async def one_shot():
+            client = self._client_factory()
             async with client:
                 await client.login(token)
                 return await coro_factory(client)
 
         try:
-            return asyncio.run(main())
+            with self._lock:
+                session = self._session
+                if session is not None:
+                    # One event loop: session calls run one at a time.
+                    return session[0].run_until_complete(coro_factory(session[1]))
+            return asyncio.run(one_shot())  # no session: independent calls, no lock
         except discord.Forbidden as error:
             raise Forbidden(
                 f"Discord refused the request (403): {error.text}"
