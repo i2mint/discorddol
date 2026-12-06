@@ -157,6 +157,8 @@ Four seams, each one keyword argument:
 
 `export_guild` takes the same `token` and `backend`.
 
+Each `DiscordRest` call logs in, runs and closes on its own. To log in once and run many calls on one event loop, use the backend as a context manager (`with DiscordRest(token=...) as backend: ...`); `export_guild` does this for the default backend and for any backend that is a context manager.
+
 `DictBackend` is a real backend, not a mock, which is what makes the test suite runnable without credentials:
 
 ```python
