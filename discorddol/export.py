@@ -45,7 +45,14 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Callable, Iterable, Iterator, Optional
 
-from .base import NO_HISTORY_KINDS, Backend, DiscordRest, NotFound, _dflt_backend, channel_kind
+from .base import (
+    NO_HISTORY_KINDS,
+    Backend,
+    DiscordRest,
+    NotFound,
+    _dflt_backend,
+    channel_kind,
+)
 
 __all__ = [
     "export_guild",

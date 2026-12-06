@@ -452,7 +452,9 @@ class DiscordRest:
                 try:
                     loop.run_until_complete(client.login(self.token))
                 except BaseException:
-                    with contextlib.suppress(Exception):  # the login error is the one to see
+                    with contextlib.suppress(
+                        Exception
+                    ):  # the login error is the one to see
                         loop.run_until_complete(client.close())
                     loop.close()
                     raise
@@ -499,7 +501,9 @@ class DiscordRest:
         """
         import discord
 
-        token = self.token  # read first, so a missing token fails outside the event loop
+        token = (
+            self.token
+        )  # read first, so a missing token fails outside the event loop
 
         async def one_shot():
             client = self._client_factory()
