@@ -45,7 +45,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Callable, Iterable, Iterator, Optional
 
-from .base import NO_HISTORY_KINDS, Backend, NotFound, _dflt_backend, channel_kind
+from .base import NO_HISTORY_KINDS, Backend, DiscordRest, NotFound, _dflt_backend, channel_kind
 
 __all__ = [
     "export_guild",
@@ -327,7 +327,7 @@ def export_guild(
     [('Community', 'category: it groups other channels and holds no messages')]
     """
     backend = _dflt_backend(backend, token)
-    with backend if hasattr(backend, "__enter__") else nullcontext():
+    with backend if isinstance(backend, DiscordRest) else nullcontext():
         return _export_guild(
             backend,
             guild_id,

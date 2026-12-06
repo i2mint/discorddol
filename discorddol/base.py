@@ -27,6 +27,7 @@ promptly, instead of a bot process you have to keep alive and shut down.
 from __future__ import annotations
 
 import asyncio
+import contextlib
 import operator
 import os
 import threading
@@ -380,6 +381,21 @@ def _send_kwargs(channel_id, *, allowed_mentions=None, reply_to=None) -> dict:
     return kwargs
 
 
+def _close_loop(loop) -> None:
+    """Close ``loop`` the way ``asyncio.run`` does: cancel what is left, finish async
+    generators and the default executor, then close."""
+    try:
+        pending = asyncio.all_tasks(loop)
+        for task in pending:
+            task.cancel()
+        if pending:
+            loop.run_until_complete(asyncio.gather(*pending, return_exceptions=True))
+        loop.run_until_complete(loop.shutdown_asyncgens())
+        loop.run_until_complete(loop.shutdown_default_executor())
+    finally:
+        loop.close()
+
+
 def _rest_only_client():
     import discord
 
@@ -427,7 +443,8 @@ class DiscordRest:
     def open(self) -> "DiscordRest":
         """Log in once and keep one client and event loop for every call until
         :meth:`close`. Nested ``open`` calls share the session; it closes when the
-        last one does. Without a session each call logs in and closes by itself."""
+        last one does. Without a session each call logs in and closes by itself.
+        The methods are synchronous: never call them from inside a running event loop."""
         with self._lock:
             if self._session is None:
                 loop = asyncio.new_event_loop()
@@ -435,10 +452,9 @@ class DiscordRest:
                 try:
                     loop.run_until_complete(client.login(self.token))
                 except BaseException:
-                    try:
+                    with contextlib.suppress(Exception):  # the login error is the one to see
                         loop.run_until_complete(client.close())
-                    finally:
-                        loop.close()
+                    loop.close()
                     raise
                 self._session = (loop, client)
             self._depth += 1
@@ -457,7 +473,16 @@ class DiscordRest:
             try:
                 loop.run_until_complete(client.close())
             finally:
-                loop.close()
+                _close_loop(loop)
+
+    def __getstate__(self):
+        state = dict(self.__dict__)
+        state.update(_session=None, _depth=0, _lock=None)  # a session is not picklable
+        return state
+
+    def __setstate__(self, state):
+        self.__dict__.update(state)
+        self._lock = threading.RLock()
 
     def __enter__(self) -> "DiscordRest":
         return self.open()
@@ -474,18 +499,21 @@ class DiscordRest:
         """
         import discord
 
+        token = self.token  # read first, so a missing token fails outside the event loop
+
         async def one_shot():
             client = self._client_factory()
             async with client:
-                await client.login(self.token)
+                await client.login(token)
                 return await coro_factory(client)
 
         try:
-            with self._lock:  # one event loop: calls on a session run one at a time
-                if self._session is None:
-                    return asyncio.run(one_shot())
-                loop, client = self._session
-                return loop.run_until_complete(coro_factory(client))
+            with self._lock:
+                session = self._session
+                if session is not None:
+                    # One event loop: session calls run one at a time.
+                    return session[0].run_until_complete(coro_factory(session[1]))
+            return asyncio.run(one_shot())  # no session: independent calls, no lock
         except discord.Forbidden as error:
             raise Forbidden(
                 f"Discord refused the request (403): {error.text}"
