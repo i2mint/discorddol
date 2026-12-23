@@ -1,36 +1,36 @@
 {
   "schema_version": 1,
-  "built_at": "2026-12-23T15:53:57Z",
+  "built_at": "2026-12-23T16:40:37Z",
   "package": {
     "name": "discorddol",
-    "version": "0.0.8",
+    "version": "0.0.9",
     "display_name": "discorddol",
     "source": "pyproject.toml"
   },
   "git": {
     "available": true,
-    "commit": "e2692bd2156788978c0a1aec5f01bf4244e7409d",
-    "short_commit": "e2692bd",
+    "commit": "4139f72526ff6d32c2e336a8457e89fb1e825990",
+    "short_commit": "4139f72",
     "branch": "main",
     "tags": [],
     "dirty": false,
     "remote_url": "https://github.com/i2mint/discorddol",
-    "commit_url": "https://github.com/i2mint/discorddol/commit/e2692bd2156788978c0a1aec5f01bf4244e7409d",
+    "commit_url": "https://github.com/i2mint/discorddol/commit/4139f72526ff6d32c2e336a8457e89fb1e825990",
     "error": null
   },
   "ci": {
     "provider": "github",
     "repository": "i2mint/discorddol",
-    "sha": "e2692bd2156788978c0a1aec5f01bf4244e7409d",
+    "sha": "4139f72526ff6d32c2e336a8457e89fb1e825990",
     "sha_in_history": true,
     "ref": "refs/heads/main",
     "ref_name": "main",
-    "run_id": "51373885249",
-    "run_url": "https://github.com/i2mint/discorddol/actions/runs/51373885249",
+    "run_id": "51384175188",
+    "run_url": "https://github.com/i2mint/discorddol/actions/runs/51384175188",
     "server_url": "https://github.com"
   },
   "tools": {
-    "epythet": "0.2.28",
+    "epythet": "0.2.29",
     "sphinx": "9.1.1",
     "docutils": "0.22.4",
     "python": "3.12.16"
@@ -60,14 +60,16 @@
   },
   "pypi": {
     "checked": true,
-    "latest": "0.0.8",
-    "relation": "same",
+    "latest": "0.0.10",
+    "relation": "behind",
     "error": null
   },
-  "reproduce": "git clone https://github.com/i2mint/discorddol && cd discorddol\ngit checkout e2692bd2156788978c0a1aec5f01bf4244e7409d\npip install \"epythet==0.2.28\"\nepythet quickstart . --ignore tests/ scrap/ examples/",
+  "reproduce": "git clone https://github.com/i2mint/discorddol && cd discorddol\ngit checkout 4139f72526ff6d32c2e336a8457e89fb1e825990\npip install \"epythet==0.2.29\"\nepythet quickstart . --ignore tests/ scrap/ examples/",
   "warnings": [],
   "alignment": {
-    "aligned": true,
-    "notes": []
+    "aligned": false,
+    "notes": [
+      "The documented version (0.0.9) is behind the latest release on PyPI (0.0.10): `pip install discorddol` gives newer code than these docs describe."
+    ]
   }
 }

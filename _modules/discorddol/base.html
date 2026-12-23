@@ -1182,168 +1182,175 @@
 </span><span id="line-951">            <span class="n">messages</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="n">cached</span><span class="p">)</span> <span class="o">+</span> <span class="n">newer</span>
 </span><span id="line-952">            <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">include_threads</span><span class="p">:</span>
 </span><span id="line-953">                <span class="n">messages</span><span class="o">.</span><span class="n">sort</span><span class="p">(</span><span class="n">key</span><span class="o">=</span><span class="k">lambda</span> <span class="n">m</span><span class="p">:</span> <span class="n">m</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"created_at"</span><span class="p">)</span> <span class="ow">or</span> <span class="s2">""</span><span class="p">)</span>
-</span><span id="line-954">        <span class="bp">self</span><span class="o">.</span><span class="n">cache_store</span><span class="p">[</span><span class="n">cache_key</span><span class="p">]</span> <span class="o">=</span> <span class="n">messages</span>
-</span><span id="line-955">        <span class="k">return</span> <span class="n">in_read_order</span><span class="p">(</span><span class="n">messages</span><span class="p">)</span>
-</span><span id="line-956">
-</span><span id="line-957">    <span class="k">def</span><span class="w"> </span><span class="nf">_reads_whole_channels</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
-</span><span id="line-958"><span class="w">        </span><span class="sd">"""Whether reads take whole channels (no ``limit``, ``after`` or ``before``)."""</span>
-</span><span id="line-959">        <span class="k">return</span> <span class="nb">all</span><span class="p">(</span>
-</span><span id="line-960">            <span class="bp">self</span><span class="o">.</span><span class="n">message_kwargs</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">bound</span><span class="p">)</span> <span class="ow">is</span> <span class="kc">None</span>
-</span><span id="line-961">            <span class="k">for</span> <span class="n">bound</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"limit"</span><span class="p">,</span> <span class="s2">"after"</span><span class="p">,</span> <span class="s2">"before"</span><span class="p">)</span>
-</span><span id="line-962">        <span class="p">)</span>
+</span><span id="line-954">        <span class="k">try</span><span class="p">:</span>
+</span><span id="line-955">            <span class="bp">self</span><span class="o">.</span><span class="n">cache_store</span><span class="p">[</span><span class="n">cache_key</span><span class="p">]</span> <span class="o">=</span> <span class="n">messages</span>
+</span><span id="line-956">        <span class="k">except</span> <span class="ne">Exception</span> <span class="k">as</span> <span class="n">error</span><span class="p">:</span>  <span class="c1"># a missing folder, a full disk...: keep the fetch</span>
+</span><span id="line-957">            <span class="n">warnings</span><span class="o">.</span><span class="n">warn</span><span class="p">(</span>
+</span><span id="line-958">                <span class="sa">f</span><span class="s2">"Could not write channel </span><span class="si">{</span><span class="n">record</span><span class="p">[</span><span class="s1">'id'</span><span class="p">]</span><span class="si">}</span><span class="s2"> to the cache (</span><span class="si">{</span><span class="n">error</span><span class="si">!r}</span><span class="s2">); "</span>
+</span><span id="line-959">                <span class="s2">"returning the fetched messages."</span><span class="p">,</span>
+</span><span id="line-960">                <span class="n">stacklevel</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span>
+</span><span id="line-961">            <span class="p">)</span>
+</span><span id="line-962">        <span class="k">return</span> <span class="n">in_read_order</span><span class="p">(</span><span class="n">messages</span><span class="p">)</span>
 </span><span id="line-963">
-</span><span id="line-964">    <span class="k">def</span><span class="w"> </span><span class="nf">_fetch</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">record</span><span class="p">:</span> <span class="nb">dict</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">after</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="nb">dict</span><span class="p">]:</span>
-</span><span id="line-965"><span class="w">        </span><span class="sd">"""The channel's messages (and its threads', if asked), after ``after`` if given."""</span>
-</span><span id="line-966">        <span class="n">channel_id</span> <span class="o">=</span> <span class="n">record</span><span class="p">[</span><span class="s2">"id"</span><span class="p">]</span>
-</span><span id="line-967">        <span class="n">kwargs</span> <span class="o">=</span> <span class="nb">dict</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">message_kwargs</span><span class="p">)</span>
-</span><span id="line-968">        <span class="k">if</span> <span class="n">after</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
-</span><span id="line-969">            <span class="n">kwargs</span><span class="p">[</span><span class="s2">"after"</span><span class="p">]</span> <span class="o">=</span> <span class="n">after</span>
-</span><span id="line-970">        <span class="k">if</span> <span class="n">channel_kind</span><span class="p">(</span><span class="n">record</span><span class="p">)</span> <span class="ow">in</span> <span class="n">NO_HISTORY_KINDS</span><span class="p">:</span>
-</span><span id="line-971">            <span class="n">messages</span> <span class="o">=</span> <span class="p">[]</span>
-</span><span id="line-972">        <span class="k">else</span><span class="p">:</span>
-</span><span id="line-973">            <span class="n">messages</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">backend</span><span class="o">.</span><span class="n">messages</span><span class="p">(</span><span class="n">channel_id</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">))</span>
-</span><span id="line-974">        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">include_threads</span><span class="p">:</span>
-</span><span id="line-975">            <span class="k">for</span> <span class="n">thread</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">backend</span><span class="o">.</span><span class="n">threads</span><span class="p">(</span><span class="n">channel_id</span><span class="p">):</span>
-</span><span id="line-976">                <span class="n">messages</span><span class="o">.</span><span class="n">extend</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">backend</span><span class="o">.</span><span class="n">messages</span><span class="p">(</span><span class="n">thread</span><span class="p">[</span><span class="s2">"id"</span><span class="p">],</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">))</span>
-</span><span id="line-977">            <span class="n">messages</span><span class="o">.</span><span class="n">sort</span><span class="p">(</span><span class="n">key</span><span class="o">=</span><span class="k">lambda</span> <span class="n">m</span><span class="p">:</span> <span class="n">m</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"created_at"</span><span class="p">)</span> <span class="ow">or</span> <span class="s2">""</span><span class="p">)</span>
-</span><span id="line-978">        <span class="k">return</span> <span class="n">messages</span>
-</span><span id="line-979">
-</span><span id="line-980">    <span class="k">def</span><span class="w"> </span><span class="fm">__iter__</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Iterator</span><span class="p">[</span><span class="nb">str</span><span class="p">]:</span>
-</span><span id="line-981">        <span class="k">return</span> <span class="nb">iter</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_records</span><span class="p">())</span>
-</span><span id="line-982">
-</span><span id="line-983">    <span class="k">def</span><span class="w"> </span><span class="fm">__len__</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">int</span><span class="p">:</span>
-</span><span id="line-984">        <span class="k">return</span> <span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_records</span><span class="p">())</span>
-</span><span id="line-985">
-</span><span id="line-986">    <span class="k">def</span><span class="w"> </span><span class="fm">__repr__</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
-</span><span id="line-987">        <span class="k">return</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="nb">type</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span><span class="o">.</span><span class="vm">__name__</span><span class="si">}</span><span class="s2">(</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">guild_id</span><span class="si">!r}</span><span class="s2">)"</span></div>
-
-</span><span id="line-988">
+</span><span id="line-964">    <span class="k">def</span><span class="w"> </span><span class="nf">_reads_whole_channels</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
+</span><span id="line-965"><span class="w">        </span><span class="sd">"""Whether reads take whole channels (no ``limit``, ``after`` or ``before``)."""</span>
+</span><span id="line-966">        <span class="k">return</span> <span class="nb">all</span><span class="p">(</span>
+</span><span id="line-967">            <span class="bp">self</span><span class="o">.</span><span class="n">message_kwargs</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">bound</span><span class="p">)</span> <span class="ow">is</span> <span class="kc">None</span>
+</span><span id="line-968">            <span class="k">for</span> <span class="n">bound</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"limit"</span><span class="p">,</span> <span class="s2">"after"</span><span class="p">,</span> <span class="s2">"before"</span><span class="p">)</span>
+</span><span id="line-969">        <span class="p">)</span>
+</span><span id="line-970">
+</span><span id="line-971">    <span class="k">def</span><span class="w"> </span><span class="nf">_fetch</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">record</span><span class="p">:</span> <span class="nb">dict</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">after</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="nb">dict</span><span class="p">]:</span>
+</span><span id="line-972"><span class="w">        </span><span class="sd">"""The channel's messages (and its threads', if asked), after ``after`` if given."""</span>
+</span><span id="line-973">        <span class="n">channel_id</span> <span class="o">=</span> <span class="n">record</span><span class="p">[</span><span class="s2">"id"</span><span class="p">]</span>
+</span><span id="line-974">        <span class="n">kwargs</span> <span class="o">=</span> <span class="nb">dict</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">message_kwargs</span><span class="p">)</span>
+</span><span id="line-975">        <span class="k">if</span> <span class="n">after</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+</span><span id="line-976">            <span class="n">kwargs</span><span class="p">[</span><span class="s2">"after"</span><span class="p">]</span> <span class="o">=</span> <span class="n">after</span>
+</span><span id="line-977">        <span class="k">if</span> <span class="n">channel_kind</span><span class="p">(</span><span class="n">record</span><span class="p">)</span> <span class="ow">in</span> <span class="n">NO_HISTORY_KINDS</span><span class="p">:</span>
+</span><span id="line-978">            <span class="n">messages</span> <span class="o">=</span> <span class="p">[]</span>
+</span><span id="line-979">        <span class="k">else</span><span class="p">:</span>
+</span><span id="line-980">            <span class="n">messages</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">backend</span><span class="o">.</span><span class="n">messages</span><span class="p">(</span><span class="n">channel_id</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">))</span>
+</span><span id="line-981">        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">include_threads</span><span class="p">:</span>
+</span><span id="line-982">            <span class="k">for</span> <span class="n">thread</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">backend</span><span class="o">.</span><span class="n">threads</span><span class="p">(</span><span class="n">channel_id</span><span class="p">):</span>
+</span><span id="line-983">                <span class="n">messages</span><span class="o">.</span><span class="n">extend</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">backend</span><span class="o">.</span><span class="n">messages</span><span class="p">(</span><span class="n">thread</span><span class="p">[</span><span class="s2">"id"</span><span class="p">],</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">))</span>
+</span><span id="line-984">            <span class="n">messages</span><span class="o">.</span><span class="n">sort</span><span class="p">(</span><span class="n">key</span><span class="o">=</span><span class="k">lambda</span> <span class="n">m</span><span class="p">:</span> <span class="n">m</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"created_at"</span><span class="p">)</span> <span class="ow">or</span> <span class="s2">""</span><span class="p">)</span>
+</span><span id="line-985">        <span class="k">return</span> <span class="n">messages</span>
+</span><span id="line-986">
+</span><span id="line-987">    <span class="k">def</span><span class="w"> </span><span class="fm">__iter__</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Iterator</span><span class="p">[</span><span class="nb">str</span><span class="p">]:</span>
+</span><span id="line-988">        <span class="k">return</span> <span class="nb">iter</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_records</span><span class="p">())</span>
 </span><span id="line-989">
+</span><span id="line-990">    <span class="k">def</span><span class="w"> </span><span class="fm">__len__</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">int</span><span class="p">:</span>
+</span><span id="line-991">        <span class="k">return</span> <span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_records</span><span class="p">())</span>
+</span><span id="line-992">
+</span><span id="line-993">    <span class="k">def</span><span class="w"> </span><span class="fm">__repr__</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+</span><span id="line-994">        <span class="k">return</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="nb">type</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span><span class="o">.</span><span class="vm">__name__</span><span class="si">}</span><span class="s2">(</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">guild_id</span><span class="si">!r}</span><span class="s2">)"</span></div>
+
+</span><span id="line-995">
+</span><span id="line-996">
 <div class="viewcode-block" id="Guilds">
 <a class="viewcode-back" href="../../_autosummary/discorddol.base.html#discorddol.Guilds">[docs]</a>
-</span><span id="line-990"><span class="k">class</span><span class="w"> </span><span class="nc">Guilds</span><span class="p">(</span><span class="n">Mapping</span><span class="p">):</span>
-</span><span id="line-991"><span class="w">    </span><span class="sd">"""Mapping of the servers the bot can see: key -&gt; :class:`Channels`.</span>
-</span><span id="line-992">
-</span><span id="line-993"><span class="sd">    Keys are guild names when unambiguous, ids otherwise; lookup accepts either.</span>
-</span><span id="line-994">
-</span><span id="line-995"><span class="sd">    &gt;&gt;&gt; backend = DictBackend(</span>
-</span><span id="line-996"><span class="sd">    ...     guilds=[{'id': '1', 'name': 'Example Guild'}],</span>
-</span><span id="line-997"><span class="sd">    ...     channels={'1': [{'id': '10', 'name': 'dev'}]},</span>
-</span><span id="line-998"><span class="sd">    ...     messages={'10': [{'id': '100', 'content': 'hi'}]},</span>
-</span><span id="line-999"><span class="sd">    ... )</span>
-</span><span id="line-1000"><span class="sd">    &gt;&gt;&gt; guilds = Guilds(backend=backend)</span>
-</span><span id="line-1001"><span class="sd">    &gt;&gt;&gt; list(guilds)</span>
-</span><span id="line-1002"><span class="sd">    ['Example Guild']</span>
-</span><span id="line-1003"><span class="sd">    &gt;&gt;&gt; guilds['Example Guild']['dev']</span>
-</span><span id="line-1004"><span class="sd">    [{'id': '100', 'content': 'hi'}]</span>
-</span><span id="line-1005"><span class="sd">    """</span>
-</span><span id="line-1006">
-</span><span id="line-1007">    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span>
-</span><span id="line-1008">        <span class="bp">self</span><span class="p">,</span>
-</span><span id="line-1009">        <span class="o">*</span><span class="p">,</span>
-</span><span id="line-1010">        <span class="n">backend</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">Backend</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
-</span><span id="line-1011">        <span class="n">token</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
-</span><span id="line-1012">        <span class="n">cache_store</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">MutableMapping</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
-</span><span id="line-1013">        <span class="o">**</span><span class="n">channels_kwargs</span><span class="p">,</span>
-</span><span id="line-1014">    <span class="p">):</span>
-</span><span id="line-1015">        <span class="bp">self</span><span class="o">.</span><span class="n">backend</span> <span class="o">=</span> <span class="n">_dflt_backend</span><span class="p">(</span><span class="n">backend</span><span class="p">,</span> <span class="n">token</span><span class="p">)</span>
-</span><span id="line-1016">        <span class="bp">self</span><span class="o">.</span><span class="n">cache_store</span> <span class="o">=</span> <span class="n">cache_store</span>
-</span><span id="line-1017">        <span class="bp">self</span><span class="o">.</span><span class="n">channels_kwargs</span> <span class="o">=</span> <span class="n">channels_kwargs</span>
-</span><span id="line-1018">        <span class="bp">self</span><span class="o">.</span><span class="n">_records_cache</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">dict</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span>
-</span><span id="line-1019">
-</span><span id="line-1020">    <span class="k">def</span><span class="w"> </span><span class="nf">_records</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">:</span>
-</span><span id="line-1021">        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">_records_cache</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
-</span><span id="line-1022">            <span class="n">records</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">backend</span><span class="o">.</span><span class="n">guilds</span><span class="p">()</span>
-</span><span id="line-1023">            <span class="n">by_name</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">list</span><span class="p">]</span> <span class="o">=</span> <span class="p">{}</span>
-</span><span id="line-1024">            <span class="k">for</span> <span class="n">record</span> <span class="ow">in</span> <span class="n">records</span><span class="p">:</span>
-</span><span id="line-1025">                <span class="n">by_name</span><span class="o">.</span><span class="n">setdefault</span><span class="p">(</span><span class="n">record</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"name"</span><span class="p">)</span> <span class="ow">or</span> <span class="n">record</span><span class="p">[</span><span class="s2">"id"</span><span class="p">],</span> <span class="p">[])</span><span class="o">.</span><span class="n">append</span><span class="p">(</span>
-</span><span id="line-1026">                    <span class="n">record</span>
-</span><span id="line-1027">                <span class="p">)</span>
-</span><span id="line-1028">            <span class="bp">self</span><span class="o">.</span><span class="n">_records_cache</span> <span class="o">=</span> <span class="p">{</span>
-</span><span id="line-1029">                <span class="p">(</span><span class="n">name</span> <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">group</span><span class="p">)</span> <span class="o">==</span> <span class="mi">1</span> <span class="k">else</span> <span class="n">group</span><span class="p">[</span><span class="n">i</span><span class="p">][</span><span class="s2">"id"</span><span class="p">]):</span> <span class="n">group</span><span class="p">[</span><span class="n">i</span><span class="p">]</span>
-</span><span id="line-1030">                <span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">group</span> <span class="ow">in</span> <span class="n">by_name</span><span class="o">.</span><span class="n">items</span><span class="p">()</span>
-</span><span id="line-1031">                <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">group</span><span class="p">))</span>
-</span><span id="line-1032">            <span class="p">}</span>
-</span><span id="line-1033">        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_records_cache</span>
-</span><span id="line-1034">
-</span><span id="line-1035">    <span class="k">def</span><span class="w"> </span><span class="nf">_resolve</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">key</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
-</span><span id="line-1036">        <span class="n">key</span> <span class="o">=</span> <span class="nb">str</span><span class="p">(</span><span class="n">key</span><span class="p">)</span>
-</span><span id="line-1037">        <span class="n">records</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_records</span><span class="p">()</span>
-</span><span id="line-1038">        <span class="k">if</span> <span class="n">key</span> <span class="ow">in</span> <span class="n">records</span><span class="p">:</span>
-</span><span id="line-1039">            <span class="k">return</span> <span class="n">key</span>
-</span><span id="line-1040">        <span class="k">for</span> <span class="n">store_key</span><span class="p">,</span> <span class="n">record</span> <span class="ow">in</span> <span class="n">records</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
-</span><span id="line-1041">            <span class="k">if</span> <span class="n">record</span><span class="p">[</span><span class="s2">"id"</span><span class="p">]</span> <span class="o">==</span> <span class="n">key</span> <span class="ow">or</span> <span class="n">record</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"name"</span><span class="p">)</span> <span class="o">==</span> <span class="n">key</span><span class="p">:</span>
-</span><span id="line-1042">                <span class="k">return</span> <span class="n">store_key</span>
-</span><span id="line-1043">        <span class="k">raise</span> <span class="ne">KeyError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"No guild </span><span class="si">{</span><span class="n">key</span><span class="si">!r}</span><span class="s2">. Available: </span><span class="si">{</span><span class="nb">sorted</span><span class="p">(</span><span class="n">records</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
-</span><span id="line-1044">
-</span><span id="line-1045">    <span class="k">def</span><span class="w"> </span><span class="fm">__getitem__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">key</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Channels</span><span class="p">:</span>
-</span><span id="line-1046">        <span class="n">record</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_records</span><span class="p">()[</span><span class="bp">self</span><span class="o">.</span><span class="n">_resolve</span><span class="p">(</span><span class="n">key</span><span class="p">)]</span>
-</span><span id="line-1047">        <span class="k">return</span> <span class="n">Channels</span><span class="p">(</span>
-</span><span id="line-1048">            <span class="n">record</span><span class="p">[</span><span class="s2">"id"</span><span class="p">],</span>
-</span><span id="line-1049">            <span class="n">backend</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">backend</span><span class="p">,</span>
-</span><span id="line-1050">            <span class="n">cache_store</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">cache_store</span><span class="p">,</span>
-</span><span id="line-1051">            <span class="o">**</span><span class="bp">self</span><span class="o">.</span><span class="n">channels_kwargs</span><span class="p">,</span>
-</span><span id="line-1052">        <span class="p">)</span>
-</span><span id="line-1053">
-</span><span id="line-1054">    <span class="k">def</span><span class="w"> </span><span class="fm">__iter__</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Iterator</span><span class="p">[</span><span class="nb">str</span><span class="p">]:</span>
-</span><span id="line-1055">        <span class="k">return</span> <span class="nb">iter</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_records</span><span class="p">())</span>
-</span><span id="line-1056">
-</span><span id="line-1057">    <span class="k">def</span><span class="w"> </span><span class="fm">__len__</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">int</span><span class="p">:</span>
-</span><span id="line-1058">        <span class="k">return</span> <span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_records</span><span class="p">())</span></div>
-
-</span><span id="line-1059">
+</span><span id="line-997"><span class="k">class</span><span class="w"> </span><span class="nc">Guilds</span><span class="p">(</span><span class="n">Mapping</span><span class="p">):</span>
+</span><span id="line-998"><span class="w">    </span><span class="sd">"""Mapping of the servers the bot can see: key -&gt; :class:`Channels`.</span>
+</span><span id="line-999">
+</span><span id="line-1000"><span class="sd">    Keys are guild names when unambiguous, ids otherwise; lookup accepts either.</span>
+</span><span id="line-1001">
+</span><span id="line-1002"><span class="sd">    &gt;&gt;&gt; backend = DictBackend(</span>
+</span><span id="line-1003"><span class="sd">    ...     guilds=[{'id': '1', 'name': 'Example Guild'}],</span>
+</span><span id="line-1004"><span class="sd">    ...     channels={'1': [{'id': '10', 'name': 'dev'}]},</span>
+</span><span id="line-1005"><span class="sd">    ...     messages={'10': [{'id': '100', 'content': 'hi'}]},</span>
+</span><span id="line-1006"><span class="sd">    ... )</span>
+</span><span id="line-1007"><span class="sd">    &gt;&gt;&gt; guilds = Guilds(backend=backend)</span>
+</span><span id="line-1008"><span class="sd">    &gt;&gt;&gt; list(guilds)</span>
+</span><span id="line-1009"><span class="sd">    ['Example Guild']</span>
+</span><span id="line-1010"><span class="sd">    &gt;&gt;&gt; guilds['Example Guild']['dev']</span>
+</span><span id="line-1011"><span class="sd">    [{'id': '100', 'content': 'hi'}]</span>
+</span><span id="line-1012"><span class="sd">    """</span>
+</span><span id="line-1013">
+</span><span id="line-1014">    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span>
+</span><span id="line-1015">        <span class="bp">self</span><span class="p">,</span>
+</span><span id="line-1016">        <span class="o">*</span><span class="p">,</span>
+</span><span id="line-1017">        <span class="n">backend</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">Backend</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+</span><span id="line-1018">        <span class="n">token</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+</span><span id="line-1019">        <span class="n">cache_store</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">MutableMapping</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+</span><span id="line-1020">        <span class="o">**</span><span class="n">channels_kwargs</span><span class="p">,</span>
+</span><span id="line-1021">    <span class="p">):</span>
+</span><span id="line-1022">        <span class="bp">self</span><span class="o">.</span><span class="n">backend</span> <span class="o">=</span> <span class="n">_dflt_backend</span><span class="p">(</span><span class="n">backend</span><span class="p">,</span> <span class="n">token</span><span class="p">)</span>
+</span><span id="line-1023">        <span class="bp">self</span><span class="o">.</span><span class="n">cache_store</span> <span class="o">=</span> <span class="n">cache_store</span>
+</span><span id="line-1024">        <span class="bp">self</span><span class="o">.</span><span class="n">channels_kwargs</span> <span class="o">=</span> <span class="n">channels_kwargs</span>
+</span><span id="line-1025">        <span class="bp">self</span><span class="o">.</span><span class="n">_records_cache</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">dict</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span>
+</span><span id="line-1026">
+</span><span id="line-1027">    <span class="k">def</span><span class="w"> </span><span class="nf">_records</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">:</span>
+</span><span id="line-1028">        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">_records_cache</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+</span><span id="line-1029">            <span class="n">records</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">backend</span><span class="o">.</span><span class="n">guilds</span><span class="p">()</span>
+</span><span id="line-1030">            <span class="n">by_name</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">list</span><span class="p">]</span> <span class="o">=</span> <span class="p">{}</span>
+</span><span id="line-1031">            <span class="k">for</span> <span class="n">record</span> <span class="ow">in</span> <span class="n">records</span><span class="p">:</span>
+</span><span id="line-1032">                <span class="n">by_name</span><span class="o">.</span><span class="n">setdefault</span><span class="p">(</span><span class="n">record</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"name"</span><span class="p">)</span> <span class="ow">or</span> <span class="n">record</span><span class="p">[</span><span class="s2">"id"</span><span class="p">],</span> <span class="p">[])</span><span class="o">.</span><span class="n">append</span><span class="p">(</span>
+</span><span id="line-1033">                    <span class="n">record</span>
+</span><span id="line-1034">                <span class="p">)</span>
+</span><span id="line-1035">            <span class="bp">self</span><span class="o">.</span><span class="n">_records_cache</span> <span class="o">=</span> <span class="p">{</span>
+</span><span id="line-1036">                <span class="p">(</span><span class="n">name</span> <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">group</span><span class="p">)</span> <span class="o">==</span> <span class="mi">1</span> <span class="k">else</span> <span class="n">group</span><span class="p">[</span><span class="n">i</span><span class="p">][</span><span class="s2">"id"</span><span class="p">]):</span> <span class="n">group</span><span class="p">[</span><span class="n">i</span><span class="p">]</span>
+</span><span id="line-1037">                <span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">group</span> <span class="ow">in</span> <span class="n">by_name</span><span class="o">.</span><span class="n">items</span><span class="p">()</span>
+</span><span id="line-1038">                <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">group</span><span class="p">))</span>
+</span><span id="line-1039">            <span class="p">}</span>
+</span><span id="line-1040">        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_records_cache</span>
+</span><span id="line-1041">
+</span><span id="line-1042">    <span class="k">def</span><span class="w"> </span><span class="nf">_resolve</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">key</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+</span><span id="line-1043">        <span class="n">key</span> <span class="o">=</span> <span class="nb">str</span><span class="p">(</span><span class="n">key</span><span class="p">)</span>
+</span><span id="line-1044">        <span class="n">records</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_records</span><span class="p">()</span>
+</span><span id="line-1045">        <span class="k">if</span> <span class="n">key</span> <span class="ow">in</span> <span class="n">records</span><span class="p">:</span>
+</span><span id="line-1046">            <span class="k">return</span> <span class="n">key</span>
+</span><span id="line-1047">        <span class="k">for</span> <span class="n">store_key</span><span class="p">,</span> <span class="n">record</span> <span class="ow">in</span> <span class="n">records</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+</span><span id="line-1048">            <span class="k">if</span> <span class="n">record</span><span class="p">[</span><span class="s2">"id"</span><span class="p">]</span> <span class="o">==</span> <span class="n">key</span> <span class="ow">or</span> <span class="n">record</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"name"</span><span class="p">)</span> <span class="o">==</span> <span class="n">key</span><span class="p">:</span>
+</span><span id="line-1049">                <span class="k">return</span> <span class="n">store_key</span>
+</span><span id="line-1050">        <span class="k">raise</span> <span class="ne">KeyError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"No guild </span><span class="si">{</span><span class="n">key</span><span class="si">!r}</span><span class="s2">. Available: </span><span class="si">{</span><span class="nb">sorted</span><span class="p">(</span><span class="n">records</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+</span><span id="line-1051">
+</span><span id="line-1052">    <span class="k">def</span><span class="w"> </span><span class="fm">__getitem__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">key</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Channels</span><span class="p">:</span>
+</span><span id="line-1053">        <span class="n">record</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_records</span><span class="p">()[</span><span class="bp">self</span><span class="o">.</span><span class="n">_resolve</span><span class="p">(</span><span class="n">key</span><span class="p">)]</span>
+</span><span id="line-1054">        <span class="k">return</span> <span class="n">Channels</span><span class="p">(</span>
+</span><span id="line-1055">            <span class="n">record</span><span class="p">[</span><span class="s2">"id"</span><span class="p">],</span>
+</span><span id="line-1056">            <span class="n">backend</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">backend</span><span class="p">,</span>
+</span><span id="line-1057">            <span class="n">cache_store</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">cache_store</span><span class="p">,</span>
+</span><span id="line-1058">            <span class="o">**</span><span class="bp">self</span><span class="o">.</span><span class="n">channels_kwargs</span><span class="p">,</span>
+</span><span id="line-1059">        <span class="p">)</span>
 </span><span id="line-1060">
-</span><span id="line-1061"><span class="c1"># --------------------------------------------------------------------------------------</span>
-</span><span id="line-1062"><span class="c1"># Rendering</span>
-</span><span id="line-1063"><span class="c1"># --------------------------------------------------------------------------------------</span>
-</span><span id="line-1064">
-</span><span id="line-1065">
-</span><span id="line-1066"><span class="k">def</span><span class="w"> </span><span class="nf">_extras_lines</span><span class="p">(</span><span class="n">m</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">]:</span>
-</span><span id="line-1067"><span class="w">    </span><span class="sd">"""One-line forms of what a message carries beyond text: attachments, stickers, poll, forwards."""</span>
-</span><span id="line-1068">    <span class="n">lines</span> <span class="o">=</span> <span class="p">[</span><span class="sa">f</span><span class="s2">"[attachment: </span><span class="si">{</span><span class="n">a</span><span class="p">[</span><span class="s1">'filename'</span><span class="p">]</span><span class="si">}</span><span class="s2">]"</span> <span class="k">for</span> <span class="n">a</span> <span class="ow">in</span> <span class="n">m</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"attachments"</span><span class="p">)</span> <span class="ow">or</span> <span class="p">()]</span>
-</span><span id="line-1069">    <span class="n">lines</span> <span class="o">+=</span> <span class="p">[</span><span class="sa">f</span><span class="s2">"[sticker: </span><span class="si">{</span><span class="n">s</span><span class="p">[</span><span class="s1">'name'</span><span class="p">]</span><span class="si">}</span><span class="s2">]"</span> <span class="k">for</span> <span class="n">s</span> <span class="ow">in</span> <span class="n">m</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"stickers"</span><span class="p">)</span> <span class="ow">or</span> <span class="p">()]</span>
-</span><span id="line-1070">    <span class="k">if</span> <span class="n">poll</span> <span class="o">:=</span> <span class="n">m</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"poll"</span><span class="p">):</span>
-</span><span id="line-1071">        <span class="n">answers</span> <span class="o">=</span> <span class="s2">" | "</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">a</span><span class="p">[</span><span class="s2">"text"</span><span class="p">]</span> <span class="k">for</span> <span class="n">a</span> <span class="ow">in</span> <span class="n">poll</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"answers"</span><span class="p">)</span> <span class="ow">or</span> <span class="p">())</span>
-</span><span id="line-1072">        <span class="n">lines</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="sa">f</span><span class="s2">"[poll: </span><span class="si">{</span><span class="n">poll</span><span class="p">[</span><span class="s1">'question'</span><span class="p">]</span><span class="si">}</span><span class="s2"> -- </span><span class="si">{</span><span class="n">answers</span><span class="si">}</span><span class="s2">]"</span><span class="p">)</span>
-</span><span id="line-1073">    <span class="k">for</span> <span class="n">fwd</span> <span class="ow">in</span> <span class="n">m</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"forwarded"</span><span class="p">)</span> <span class="ow">or</span> <span class="p">():</span>
-</span><span id="line-1074">        <span class="n">content</span> <span class="o">=</span> <span class="s2">" "</span><span class="o">.</span><span class="n">join</span><span class="p">((</span><span class="n">fwd</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"content"</span><span class="p">)</span> <span class="ow">or</span> <span class="s2">""</span><span class="p">)</span><span class="o">.</span><span class="n">split</span><span class="p">())</span>
-</span><span id="line-1075">        <span class="n">extras</span> <span class="o">=</span> <span class="s2">" "</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">_extras_lines</span><span class="p">(</span><span class="n">fwd</span><span class="p">))</span>
-</span><span id="line-1076">        <span class="n">lines</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="sa">f</span><span class="s2">"[forwarded: </span><span class="si">{</span><span class="s1">' '</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="nb">filter</span><span class="p">(</span><span class="kc">None</span><span class="p">,</span><span class="w"> </span><span class="p">(</span><span class="n">content</span><span class="p">,</span><span class="w"> </span><span class="n">extras</span><span class="p">)))</span><span class="si">}</span><span class="s2">]"</span><span class="p">)</span>
-</span><span id="line-1077">    <span class="k">return</span> <span class="n">lines</span>
-</span><span id="line-1078">
-</span><span id="line-1079">
+</span><span id="line-1061">    <span class="k">def</span><span class="w"> </span><span class="fm">__iter__</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Iterator</span><span class="p">[</span><span class="nb">str</span><span class="p">]:</span>
+</span><span id="line-1062">        <span class="k">return</span> <span class="nb">iter</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_records</span><span class="p">())</span>
+</span><span id="line-1063">
+</span><span id="line-1064">    <span class="k">def</span><span class="w"> </span><span class="fm">__len__</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">int</span><span class="p">:</span>
+</span><span id="line-1065">        <span class="k">return</span> <span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_records</span><span class="p">())</span></div>
+
+</span><span id="line-1066">
+</span><span id="line-1067">
+</span><span id="line-1068"><span class="c1"># --------------------------------------------------------------------------------------</span>
+</span><span id="line-1069"><span class="c1"># Rendering</span>
+</span><span id="line-1070"><span class="c1"># --------------------------------------------------------------------------------------</span>
+</span><span id="line-1071">
+</span><span id="line-1072">
+</span><span id="line-1073"><span class="k">def</span><span class="w"> </span><span class="nf">_extras_lines</span><span class="p">(</span><span class="n">m</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">]:</span>
+</span><span id="line-1074"><span class="w">    </span><span class="sd">"""One-line forms of what a message carries beyond text: attachments, stickers, poll, forwards."""</span>
+</span><span id="line-1075">    <span class="n">lines</span> <span class="o">=</span> <span class="p">[</span><span class="sa">f</span><span class="s2">"[attachment: </span><span class="si">{</span><span class="n">a</span><span class="p">[</span><span class="s1">'filename'</span><span class="p">]</span><span class="si">}</span><span class="s2">]"</span> <span class="k">for</span> <span class="n">a</span> <span class="ow">in</span> <span class="n">m</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"attachments"</span><span class="p">)</span> <span class="ow">or</span> <span class="p">()]</span>
+</span><span id="line-1076">    <span class="n">lines</span> <span class="o">+=</span> <span class="p">[</span><span class="sa">f</span><span class="s2">"[sticker: </span><span class="si">{</span><span class="n">s</span><span class="p">[</span><span class="s1">'name'</span><span class="p">]</span><span class="si">}</span><span class="s2">]"</span> <span class="k">for</span> <span class="n">s</span> <span class="ow">in</span> <span class="n">m</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"stickers"</span><span class="p">)</span> <span class="ow">or</span> <span class="p">()]</span>
+</span><span id="line-1077">    <span class="k">if</span> <span class="n">poll</span> <span class="o">:=</span> <span class="n">m</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"poll"</span><span class="p">):</span>
+</span><span id="line-1078">        <span class="n">answers</span> <span class="o">=</span> <span class="s2">" | "</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">a</span><span class="p">[</span><span class="s2">"text"</span><span class="p">]</span> <span class="k">for</span> <span class="n">a</span> <span class="ow">in</span> <span class="n">poll</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"answers"</span><span class="p">)</span> <span class="ow">or</span> <span class="p">())</span>
+</span><span id="line-1079">        <span class="n">lines</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="sa">f</span><span class="s2">"[poll: </span><span class="si">{</span><span class="n">poll</span><span class="p">[</span><span class="s1">'question'</span><span class="p">]</span><span class="si">}</span><span class="s2"> -- </span><span class="si">{</span><span class="n">answers</span><span class="si">}</span><span class="s2">]"</span><span class="p">)</span>
+</span><span id="line-1080">    <span class="k">for</span> <span class="n">fwd</span> <span class="ow">in</span> <span class="n">m</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"forwarded"</span><span class="p">)</span> <span class="ow">or</span> <span class="p">():</span>
+</span><span id="line-1081">        <span class="n">content</span> <span class="o">=</span> <span class="s2">" "</span><span class="o">.</span><span class="n">join</span><span class="p">((</span><span class="n">fwd</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"content"</span><span class="p">)</span> <span class="ow">or</span> <span class="s2">""</span><span class="p">)</span><span class="o">.</span><span class="n">split</span><span class="p">())</span>
+</span><span id="line-1082">        <span class="n">extras</span> <span class="o">=</span> <span class="s2">" "</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">_extras_lines</span><span class="p">(</span><span class="n">fwd</span><span class="p">))</span>
+</span><span id="line-1083">        <span class="n">lines</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="sa">f</span><span class="s2">"[forwarded: </span><span class="si">{</span><span class="s1">' '</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="nb">filter</span><span class="p">(</span><span class="kc">None</span><span class="p">,</span><span class="w"> </span><span class="p">(</span><span class="n">content</span><span class="p">,</span><span class="w"> </span><span class="n">extras</span><span class="p">)))</span><span class="si">}</span><span class="s2">]"</span><span class="p">)</span>
+</span><span id="line-1084">    <span class="k">return</span> <span class="n">lines</span>
+</span><span id="line-1085">
+</span><span id="line-1086">
 <div class="viewcode-block" id="as_text">
 <a class="viewcode-back" href="../../_autosummary/discorddol.base.html#discorddol.as_text">[docs]</a>
-</span><span id="line-1080"><span class="k">def</span><span class="w"> </span><span class="nf">as_text</span><span class="p">(</span><span class="n">messages</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">with_timestamps</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">True</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
-</span><span id="line-1081"><span class="w">    </span><span class="sd">"""Render message dicts as a readable transcript -- the form you feed to an LLM.</span>
-</span><span id="line-1082">
-</span><span id="line-1083"><span class="sd">    &gt;&gt;&gt; print(as_text([{'created_at': '2026-09-04T10:00:00',</span>
-</span><span id="line-1084"><span class="sd">    ...                 'author': {'display_name': 'ada'},</span>
-</span><span id="line-1085"><span class="sd">    ...                 'clean_content': 'hello'}]))</span>
-</span><span id="line-1086"><span class="sd">    [2026-09-04T10:00] ada: hello</span>
-</span><span id="line-1087">
-</span><span id="line-1088"><span class="sd">    Stickers, polls and forwards each get a one-line form, so a message made only of</span>
-</span><span id="line-1089"><span class="sd">    one of them is not blank:</span>
-</span><span id="line-1090">
-</span><span id="line-1091"><span class="sd">    &gt;&gt;&gt; print(as_text([{'author': {'display_name': 'ada'}, 'stickers': [{'name': 'wave'}],</span>
-</span><span id="line-1092"><span class="sd">    ...                 'poll': {'question': 'Lunch?', 'answers': [{'text': 'yes'}, {'text': 'no'}]},</span>
-</span><span id="line-1093"><span class="sd">    ...                 'forwarded': [{'content': 'original text'}]}],</span>
-</span><span id="line-1094"><span class="sd">    ...               with_timestamps=False))</span>
-</span><span id="line-1095"><span class="sd">    ada:</span>
-</span><span id="line-1096"><span class="sd">        [sticker: wave]</span>
-</span><span id="line-1097"><span class="sd">        [poll: Lunch? -- yes | no]</span>
-</span><span id="line-1098"><span class="sd">        [forwarded: original text]</span>
-</span><span id="line-1099"><span class="sd">    """</span>
-</span><span id="line-1100">
-</span><span id="line-1101">    <span class="k">def</span><span class="w"> </span><span class="nf">line</span><span class="p">(</span><span class="n">m</span><span class="p">):</span>
-</span><span id="line-1102">        <span class="n">who</span> <span class="o">=</span> <span class="p">(</span><span class="n">m</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"author"</span><span class="p">)</span> <span class="ow">or</span> <span class="p">{})</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"display_name"</span><span class="p">,</span> <span class="s2">"?"</span><span class="p">)</span>
-</span><span id="line-1103">        <span class="n">body</span> <span class="o">=</span> <span class="n">m</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"clean_content"</span><span class="p">)</span> <span class="ow">or</span> <span class="n">m</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"content"</span><span class="p">)</span> <span class="ow">or</span> <span class="s2">""</span>
-</span><span id="line-1104">        <span class="k">for</span> <span class="n">extra</span> <span class="ow">in</span> <span class="n">_extras_lines</span><span class="p">(</span><span class="n">m</span><span class="p">):</span>
-</span><span id="line-1105">            <span class="n">body</span> <span class="o">+=</span> <span class="sa">f</span><span class="s2">"</span><span class="se">\n</span><span class="s2">    </span><span class="si">{</span><span class="n">extra</span><span class="si">}</span><span class="s2">"</span>
-</span><span id="line-1106">        <span class="n">stamp</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">"[</span><span class="si">{</span><span class="p">(</span><span class="n">m</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s1">'created_at'</span><span class="p">)</span><span class="w"> </span><span class="ow">or</span><span class="w"> </span><span class="s1">''</span><span class="p">)[:</span><span class="mi">16</span><span class="p">]</span><span class="si">}</span><span class="s2">] "</span> <span class="k">if</span> <span class="n">with_timestamps</span> <span class="k">else</span> <span class="s2">""</span>
-</span><span id="line-1107">        <span class="k">return</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">stamp</span><span class="si">}{</span><span class="n">who</span><span class="si">}</span><span class="s2">:</span><span class="si">{</span><span class="s1">''</span><span class="w"> </span><span class="k">if</span><span class="w"> </span><span class="n">body</span><span class="o">.</span><span class="n">startswith</span><span class="p">(</span><span class="nb">chr</span><span class="p">(</span><span class="mi">10</span><span class="p">))</span><span class="w"> </span><span class="k">else</span><span class="w"> </span><span class="s1">' '</span><span class="si">}{</span><span class="n">body</span><span class="si">}</span><span class="s2">"</span>
-</span><span id="line-1108">
-</span><span id="line-1109">    <span class="k">return</span> <span class="s2">"</span><span class="se">\n</span><span class="s2">"</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="nb">map</span><span class="p">(</span><span class="n">line</span><span class="p">,</span> <span class="n">messages</span><span class="p">))</span></div>
+</span><span id="line-1087"><span class="k">def</span><span class="w"> </span><span class="nf">as_text</span><span class="p">(</span><span class="n">messages</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">with_timestamps</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">True</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+</span><span id="line-1088"><span class="w">    </span><span class="sd">"""Render message dicts as a readable transcript -- the form you feed to an LLM.</span>
+</span><span id="line-1089">
+</span><span id="line-1090"><span class="sd">    &gt;&gt;&gt; print(as_text([{'created_at': '2026-09-04T10:00:00',</span>
+</span><span id="line-1091"><span class="sd">    ...                 'author': {'display_name': 'ada'},</span>
+</span><span id="line-1092"><span class="sd">    ...                 'clean_content': 'hello'}]))</span>
+</span><span id="line-1093"><span class="sd">    [2026-09-04T10:00] ada: hello</span>
+</span><span id="line-1094">
+</span><span id="line-1095"><span class="sd">    Stickers, polls and forwards each get a one-line form, so a message made only of</span>
+</span><span id="line-1096"><span class="sd">    one of them is not blank:</span>
+</span><span id="line-1097">
+</span><span id="line-1098"><span class="sd">    &gt;&gt;&gt; print(as_text([{'author': {'display_name': 'ada'}, 'stickers': [{'name': 'wave'}],</span>
+</span><span id="line-1099"><span class="sd">    ...                 'poll': {'question': 'Lunch?', 'answers': [{'text': 'yes'}, {'text': 'no'}]},</span>
+</span><span id="line-1100"><span class="sd">    ...                 'forwarded': [{'content': 'original text'}]}],</span>
+</span><span id="line-1101"><span class="sd">    ...               with_timestamps=False))</span>
+</span><span id="line-1102"><span class="sd">    ada:</span>
+</span><span id="line-1103"><span class="sd">        [sticker: wave]</span>
+</span><span id="line-1104"><span class="sd">        [poll: Lunch? -- yes | no]</span>
+</span><span id="line-1105"><span class="sd">        [forwarded: original text]</span>
+</span><span id="line-1106"><span class="sd">    """</span>
+</span><span id="line-1107">
+</span><span id="line-1108">    <span class="k">def</span><span class="w"> </span><span class="nf">line</span><span class="p">(</span><span class="n">m</span><span class="p">):</span>
+</span><span id="line-1109">        <span class="n">who</span> <span class="o">=</span> <span class="p">(</span><span class="n">m</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"author"</span><span class="p">)</span> <span class="ow">or</span> <span class="p">{})</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"display_name"</span><span class="p">,</span> <span class="s2">"?"</span><span class="p">)</span>
+</span><span id="line-1110">        <span class="n">body</span> <span class="o">=</span> <span class="n">m</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"clean_content"</span><span class="p">)</span> <span class="ow">or</span> <span class="n">m</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"content"</span><span class="p">)</span> <span class="ow">or</span> <span class="s2">""</span>
+</span><span id="line-1111">        <span class="k">for</span> <span class="n">extra</span> <span class="ow">in</span> <span class="n">_extras_lines</span><span class="p">(</span><span class="n">m</span><span class="p">):</span>
+</span><span id="line-1112">            <span class="n">body</span> <span class="o">+=</span> <span class="sa">f</span><span class="s2">"</span><span class="se">\n</span><span class="s2">    </span><span class="si">{</span><span class="n">extra</span><span class="si">}</span><span class="s2">"</span>
+</span><span id="line-1113">        <span class="n">stamp</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">"[</span><span class="si">{</span><span class="p">(</span><span class="n">m</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s1">'created_at'</span><span class="p">)</span><span class="w"> </span><span class="ow">or</span><span class="w"> </span><span class="s1">''</span><span class="p">)[:</span><span class="mi">16</span><span class="p">]</span><span class="si">}</span><span class="s2">] "</span> <span class="k">if</span> <span class="n">with_timestamps</span> <span class="k">else</span> <span class="s2">""</span>
+</span><span id="line-1114">        <span class="k">return</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">stamp</span><span class="si">}{</span><span class="n">who</span><span class="si">}</span><span class="s2">:</span><span class="si">{</span><span class="s1">''</span><span class="w"> </span><span class="k">if</span><span class="w"> </span><span class="n">body</span><span class="o">.</span><span class="n">startswith</span><span class="p">(</span><span class="nb">chr</span><span class="p">(</span><span class="mi">10</span><span class="p">))</span><span class="w"> </span><span class="k">else</span><span class="w"> </span><span class="s1">' '</span><span class="si">}{</span><span class="n">body</span><span class="si">}</span><span class="s2">"</span>
+</span><span id="line-1115">
+</span><span id="line-1116">    <span class="k">return</span> <span class="s2">"</span><span class="se">\n</span><span class="s2">"</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="nb">map</span><span class="p">(</span><span class="n">line</span><span class="p">,</span> <span class="n">messages</span><span class="p">))</span></div>
 
 </span></code></pre></div>
     </div></div>
@@ -1358,7 +1365,7 @@
 </footer>
     </div>
     
-    <script src="../../_static/documentation_options.js?v=53b53b71"></script>
+    <script src="../../_static/documentation_options.js?v=f7cdbf68"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>

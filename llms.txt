@@ -11,7 +11,7 @@
 - [discorddol.export](_autosummary/discorddol.export.html.md): Export a whole guild to disk: every channel the bot can read, one JSONL file each.
 - [discorddol.local_cache](_autosummary/discorddol.local_cache.html.md): Read the Discord desktop client’s on-disk HTTP cache – including for deleted channels.
 - [discorddol.tools](_autosummary/discorddol.tools.html.md): SSOT verb list for discorddol: plain functions, JSON-able in, JSON-able out.
-- [About this build](about-this-build.html.md): This documentation was built on 2026-12-23 15:53 UTC from commit e2692bd on branch main, for discord...
+- [About this build](about-this-build.html.md): This documentation was built on 2026-12-23 16:40 UTC from commit 4139f72 on branch main, for discord...
 
 ## Optional
 

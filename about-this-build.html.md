@@ -1,15 +1,17 @@
 # About this build
 
-This documentation was built on **2026-12-23 15:53 UTC** from commit e2692bd on branch main, for **discorddol 0.0.8** (from pyproject.toml).
+This documentation was built on **2026-12-23 16:40 UTC** from commit 4139f72 on branch main, for **discorddol 0.0.9** (from pyproject.toml).
 
-#### NOTE
-Nothing suggests a mismatch: the tree was clean at the commit above, and the documented version is the one on PyPI.
+#### WARNING
+The documentation and the package may be misaligned:
+
+- The documented version (0.0.9) is behind the latest release on PyPI (0.0.10): `pip install discorddol` gives newer code than these docs describe.
 
 ## Source
 
 |                     |                                          |
 |---------------------|------------------------------------------|
-| Commit              | e2692bd2156788978c0a1aec5f01bf4244e7409d |
+| Commit              | 4139f72526ff6d32c2e336a8457e89fb1e825990 |
 | Branch              | main                                     |
 | Tags at this commit | none                                     |
 | Working tree        | clean                                    |
@@ -20,15 +22,15 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 |              |                                                                               |
 |--------------|-------------------------------------------------------------------------------|
 | Repository   | i2mint/discorddol                                                             |
-| Run          | 51373885249                                                                   |
+| Run          | 51384175188                                                                   |
 | Ref          | refs/heads/main                                                               |
-| Event commit | e2692bd2156788978c0a1aec5f01bf4244e7409d (in the history of the built commit) |
+| Event commit | 4139f72526ff6d32c2e336a8457e89fb1e825990 (in the history of the built commit) |
 
 ## Tools
 
 |          |         |
 |----------|---------|
-| epythet  | 0.2.28  |
+| epythet  | 0.2.29  |
 | Sphinx   | 9.1.1   |
 | docutils | 0.22.4  |
 | Python   | 3.12.16 |
@@ -47,14 +49,14 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 
 ## Package on PyPI
 
-Latest release: 0.0.8, the same as the documented version.
+Latest release: 0.0.10, newer than the documented version (0.0.9).
 
 ## Reproduce
 
 ```bash
 git clone https://github.com/i2mint/discorddol && cd discorddol
-git checkout e2692bd2156788978c0a1aec5f01bf4244e7409d
-pip install "epythet==0.2.28"
+git checkout 4139f72526ff6d32c2e336a8457e89fb1e825990
+pip install "epythet==0.2.29"
 epythet quickstart . --ignore tests/ scrap/ examples/
 ```
 

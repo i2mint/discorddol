@@ -1,4 +1,4 @@
-> built 2026-12-23 15:53 UTC from e2692bd (main) · discorddol 0.0.8. Details: build_info.json
+> built 2026-12-23 16:40 UTC from 4139f72 (main) · discorddol 0.0.9. Details: build_info.json
 
 # index.html.md
 
@@ -89,12 +89,12 @@ A forum has no messages of its own, only posts, which are threads; so a forum ma
 Fetching a busy channel is slow and rate-limited, so pass any `MutableMapping` as a cache and repeat reads come from it. A `dict` works; so does anything from [dol](https://github.com/i2mint/dol), which is how you get a persistent one:
 
 ```python
-from dol import JsonFiles
+from dol import JsonFiles, mk_dirs_if_missing
 
-channels = Channels(guild_id, cache_store=JsonFiles("~/.cache/discord"))
+channels = Channels(guild_id, cache_store=mk_dirs_if_missing(JsonFiles("~/.cache/discord")))
 ```
 
-Use `JsonFiles` rather than `Files` — cached values are lists of dicts, not bytes. The cache is keyed by channel id (with `+threads` when `include_threads=True`) and survives across processes: a later read fetches only the messages posted since the newest cached one, so a second run of a long export starts from what the first one already fetched. Reads limited by `limit`, `after` or `before` are not cached. That top-up costs a few requests per channel, more when many messages are new (with `include_threads`, also the thread listing and a few per thread), edits and deletions of cached messages are not picked up, and if it fails the cached messages are returned with a warning. Clear a cache written by discorddol 0.0.8 or earlier once: it may hold partial reads.
+Use `JsonFiles` rather than `Files` — cached values are lists of dicts, not bytes — and `mk_dirs_if_missing`, since a dol file store does not make its folder. If the cache cannot be written, the fetched messages are still returned, with a warning. The cache is keyed by channel id (with `+threads` when `include_threads=True`) and survives across processes: a later read fetches only the messages posted since the newest cached one, so a second run of a long export starts from what the first one already fetched. Reads limited by `limit`, `after` or `before` are not cached. That top-up costs a few requests per channel, more when many messages are new (with `include_threads`, also the thread listing and a few per thread), edits and deletions of cached messages are not picked up, and if it fails the cached messages are returned with a warning. Clear a cache written by discorddol 0.0.8 or earlier once: it may hold partial reads.
 
 ## Exporting a whole server
 
@@ -1586,16 +1586,18 @@ Render a channel as readable transcript text – the form to feed an LLM.
 
 # About this build
 
-This documentation was built on **2026-12-23 15:53 UTC** from commit e2692bd on branch main, for **discorddol 0.0.8** (from pyproject.toml).
+This documentation was built on **2026-12-23 16:40 UTC** from commit 4139f72 on branch main, for **discorddol 0.0.9** (from pyproject.toml).
 
-#### NOTE
-Nothing suggests a mismatch: the tree was clean at the commit above, and the documented version is the one on PyPI.
+#### WARNING
+The documentation and the package may be misaligned:
+
+- The documented version (0.0.9) is behind the latest release on PyPI (0.0.10): `pip install discorddol` gives newer code than these docs describe.
 
 ## Source
 
 |                     |                                          |
 |---------------------|------------------------------------------|
-| Commit              | e2692bd2156788978c0a1aec5f01bf4244e7409d |
+| Commit              | 4139f72526ff6d32c2e336a8457e89fb1e825990 |
 | Branch              | main                                     |
 | Tags at this commit | none                                     |
 | Working tree        | clean                                    |
@@ -1606,15 +1608,15 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 |              |                                                                               |
 |--------------|-------------------------------------------------------------------------------|
 | Repository   | i2mint/discorddol                                                             |
-| Run          | 51373885249                                                                   |
+| Run          | 51384175188                                                                   |
 | Ref          | refs/heads/main                                                               |
-| Event commit | e2692bd2156788978c0a1aec5f01bf4244e7409d (in the history of the built commit) |
+| Event commit | 4139f72526ff6d32c2e336a8457e89fb1e825990 (in the history of the built commit) |
 
 ## Tools
 
 |          |         |
 |----------|---------|
-| epythet  | 0.2.28  |
+| epythet  | 0.2.29  |
 | Sphinx   | 9.1.1   |
 | docutils | 0.22.4  |
 | Python   | 3.12.16 |
@@ -1633,14 +1635,14 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 
 ## Package on PyPI
 
-Latest release: 0.0.8, the same as the documented version.
+Latest release: 0.0.10, newer than the documented version (0.0.9).
 
 ## Reproduce
 
 ```bash
 git clone https://github.com/i2mint/discorddol && cd discorddol
-git checkout e2692bd2156788978c0a1aec5f01bf4244e7409d
-pip install "epythet==0.2.28"
+git checkout 4139f72526ff6d32c2e336a8457e89fb1e825990
+pip install "epythet==0.2.29"
 epythet quickstart . --ignore tests/ scrap/ examples/
 ```
 
