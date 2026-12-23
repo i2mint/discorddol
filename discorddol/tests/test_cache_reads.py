@@ -62,3 +62,13 @@ def test_a_failed_renewal_serves_the_cache(backend):  # noqa: F811
     backend.messages = offline
     with pytest.warns(UserWarning, match='cached'):
         assert channels['feedback'] == first
+
+
+def test_changing_a_returned_list_leaves_the_cache_alone(backend):  # noqa: F811
+    cache = {}
+    channels = Channels('1', backend=backend, cache_store=cache)
+    channels['feedback'].append('not a message')
+    backend._messages['10'].append(_message('102', 3))
+    channels['feedback'].append('nor this')
+    assert [m['id'] for m in cache['10']] == ['100', '101', '102']
+    assert [m['id'] for m in channels['feedback']] == ['100', '101', '102']

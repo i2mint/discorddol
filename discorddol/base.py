@@ -928,8 +928,8 @@ class Channels(Mapping):
             "oldest_first", True
         )
 
-        def in_read_order(messages):
-            return messages[::-1] if newest_first else messages
+        def in_read_order(messages):  # (a new list: the cache's is never handed out)
+            return messages[::-1] if newest_first else list(messages)
 
         cache_key = record["id"] + ("+threads" if self.include_threads else "")
         cached = self.cache_store.get(cache_key)
@@ -942,11 +942,12 @@ class Channels(Mapping):
             except Exception as error:  # offline, forbidden...: the cache still serves
                 warnings.warn(
                     f"Could not fetch the newer messages of channel {record['id']} "
-                    f"({error!r}); returning the cached ones."
+                    f"({error!r}); returning the cached ones.",
+                    stacklevel=2,
                 )
-                return in_read_order(list(cached))
+                return in_read_order(cached)
             if not newer:
-                return in_read_order(list(cached))
+                return in_read_order(cached)
             messages = list(cached) + newer
             if self.include_threads:
                 messages.sort(key=lambda m: m.get("created_at") or "")
