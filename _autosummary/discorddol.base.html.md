@@ -61,7 +61,7 @@ promptly, instead of a bot process you have to keep alive and shut down.
 
 Discord’s channel type (`str(channel.type)`) -> the kind discorddol reports.
 
-### *class* discorddol.base.Channels(guild_id, , backend=None, token=None, cache_store=None, include_threads=False, \*\*message_kwargs)
+### *class* discorddol.base.Channels(guild_id, `*`, backend=None, token=None, cache_store=None, include_threads=False, \*\*message_kwargs)
 
 Bases: [`Mapping`](https://docs.python.org/3/library/collections.abc.html#collections.abc.Mapping)
 
@@ -95,7 +95,7 @@ Drop the cached channel listing so the next access refetches it.
 * **Return type:**
   [`Channels`](#discorddol.base.Channels)
 
-### *class* discorddol.base.DictBackend(, guilds=None, channels=None, messages=None, threads=None)
+### *class* discorddol.base.DictBackend(`*`, guilds=None, channels=None, messages=None, threads=None)
 
 Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
 
@@ -113,7 +113,7 @@ In-memory backend over plain dicts. Real enough for tests, fixtures and exports.
 [{'id': '100', 'content': 'hi'}]
 ```
 
-#### archived_threads(channel_id, , private=False)
+#### archived_threads(channel_id, `*`, private=False)
 
 The threads under `channel_id` marked `archived`: public, or private ones.
 
@@ -152,7 +152,7 @@ DMs belong to no guild: store them under any key, `'@me'` by convention.
 * **Return type:**
   [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)
 
-#### messages(channel_id, , limit=None, after=None, before=None, oldest_first=True, \*\*kwargs)
+#### messages(channel_id, `*`, limit=None, after=None, before=None, oldest_first=True, \*\*kwargs)
 
 Stored messages, filtered the way [`DiscordRest.messages()`](#discorddol.base.DiscordRest.messages) filters them.
 
@@ -192,7 +192,7 @@ large export wants (`export_guild` does it for you):
 'fake'
 ```
 
-#### archived_threads(channel_id, , private=False)
+#### archived_threads(channel_id, `*`, private=False)
 
 List a channel’s archived threads: the public ones, or the private ones.
 
@@ -235,7 +235,7 @@ List servers the bot has been added to.
 * **Return type:**
   [`list`](https://docs.python.org/3/builtins/stdtypes.html#list)[[`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)]
 
-#### messages(channel_id, , limit=None, after=None, before=None, oldest_first=True)
+#### messages(channel_id, `*`, limit=None, after=None, before=None, oldest_first=True)
 
 Fetch a channel’s message history. `limit=None` means the whole thing.
 
@@ -255,7 +255,7 @@ The methods are synchronous: never call them from inside a running event loop.
 * **Return type:**
   [`DiscordRest`](#discorddol.base.DiscordRest)
 
-#### send_message(channel_id, text, , allowed_mentions=None, reply_to=None)
+#### send_message(channel_id, text, `*`, allowed_mentions=None, reply_to=None)
 
 Post a message to a channel. The one write operation; needs Send Messages.
 
@@ -290,7 +290,7 @@ Bases: [`PermissionError`](https://docs.python.org/3/builtins/exceptions.html#Pe
 
 Discord refused a request (HTTP 403): the bot’s role lacks a permission for it.
 
-### *class* discorddol.base.Guilds(, backend=None, token=None, cache_store=None, \*\*channels_kwargs)
+### *class* discorddol.base.Guilds(`*`, backend=None, token=None, cache_store=None, \*\*channels_kwargs)
 
 Bases: [`Mapping`](https://docs.python.org/3/library/collections.abc.html#collections.abc.Mapping)
 
@@ -317,7 +317,7 @@ Bases: [`LookupError`](https://docs.python.org/3/builtins/exceptions.html#Lookup
 
 Discord has no such object (HTTP 404), or does not show it to the bot.
 
-### discorddol.base.as_text(messages, , with_timestamps=True)
+### discorddol.base.as_text(messages, `*`, with_timestamps=True)
 
 Render message dicts as a readable transcript – the form you feed to an LLM.
 

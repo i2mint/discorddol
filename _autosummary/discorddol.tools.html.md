@@ -29,21 +29,21 @@ and gets a clean JSON-ready value back. `__main__.py` builds the CLI off the sam
 
 The SSOT list every surface dispatches over. Add a verb here, get it everywhere.
 
-### discorddol.tools.channels(guild, , token=None, names_only=False)
+### discorddol.tools.channels(guild, `*`, token=None, names_only=False)
 
 List a server’s channels and threads. `guild` may be a guild name or id.
 
 * **Return type:**
   [`list`](https://docs.python.org/3/builtins/stdtypes.html#list)[[`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)] | [`list`](https://docs.python.org/3/builtins/stdtypes.html#list)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str)]
 
-### discorddol.tools.export_channel(guild, channel, , out_dir='~/Downloads/discord', token=None, include_threads=True)
+### discorddol.tools.export_channel(guild, channel, `*`, out_dir='~/Downloads/discord', token=None, include_threads=True)
 
 Export a channel (threads included by default) to a JSON file. Returns a summary.
 
 * **Return type:**
   [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)
 
-### discorddol.tools.export_guild(guild, , out_dir=None, token=None, skip_preflight=False, quiet=False)
+### discorddol.tools.export_guild(guild, `*`, out_dir=None, token=None, skip_preflight=False, quiet=False)
 
 Export every channel the bot can read in a server, one JSONL file per channel.
 
@@ -62,7 +62,7 @@ folder. `out_dir` defaults to
 * **Return type:**
   [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)
 
-### discorddol.tools.find_deleted_channels(guild, , token=None, cache_dir=None)
+### discorddol.tools.find_deleted_channels(guild, `*`, token=None, cache_dir=None)
 
 Find channel ids cached on this machine that no longer exist in a server.
 
@@ -73,7 +73,7 @@ attachments with recover-attachments and locate the channel in a data export.
 * **Return type:**
   [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)
 
-### discorddol.tools.guilds(, token=None)
+### discorddol.tools.guilds(`*`, token=None)
 
 List the Discord servers the bot has been added to.
 
@@ -83,14 +83,14 @@ to any server yet.
 * **Return type:**
   [`list`](https://docs.python.org/3/builtins/stdtypes.html#list)[[`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)]
 
-### discorddol.tools.messages(guild, channel, , token=None, limit=None, include_threads=False)
+### discorddol.tools.messages(guild, channel, `*`, token=None, limit=None, include_threads=False)
 
 Fetch a channel’s messages as dicts. `limit=None` fetches the whole history.
 
 * **Return type:**
   [`list`](https://docs.python.org/3/builtins/stdtypes.html#list)[[`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)]
 
-### discorddol.tools.post_message(channel_id, text, , token=None, allowed_mentions=None, reply_to=None)
+### discorddol.tools.post_message(channel_id, text, `*`, token=None, allowed_mentions=None, reply_to=None)
 
 Post a message to a channel. Requires the bot to have Send Messages.
 
@@ -101,7 +101,7 @@ Post a message to a channel. Requires the bot to have Send Messages.
 * **Return type:**
   [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)
 
-### discorddol.tools.recover_attachments(channel_id, , out_dir='~/Downloads/discord_recovered', cache_dir=None)
+### discorddol.tools.recover_attachments(channel_id, `*`, out_dir='~/Downloads/discord_recovered', cache_dir=None)
 
 Write out every attachment this machine cached for a channel, deleted or not.
 
@@ -110,7 +110,7 @@ Needs no token and no network: the bytes come from the local Discord client cach
 * **Return type:**
   [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)
 
-### discorddol.tools.transcript(guild, channel, , token=None, limit=None, include_threads=True)
+### discorddol.tools.transcript(guild, channel, `*`, token=None, limit=None, include_threads=True)
 
 Render a channel as readable transcript text – the form to feed an LLM.
 

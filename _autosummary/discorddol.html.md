@@ -55,7 +55,7 @@ no undelete, but the desktop client’s on-disk cache still holds attachments it
 | [`MessageContentMissing`](#discorddol.MessageContentMissing) | Message bodies come back blank: the bot's Message Content Intent is off.          |
 | [`ExportInProgress`](#discorddol.ExportInProgress)      | Another export is already writing to the same folder.                             |
 
-### *class* discorddol.CachedAttachments(, cache_dir=None)
+### *class* discorddol.CachedAttachments(`*`, cache_dir=None)
 
 Bases: [`Mapping`](https://docs.python.org/3/library/collections.abc.html#collections.abc.Mapping)
 
@@ -107,7 +107,7 @@ A channel’s message count, first and last dates, and last id (its cursor).
 * **Return type:**
   [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)
 
-### *class* discorddol.Channels(guild_id, , backend=None, token=None, cache_store=None, include_threads=False, \*\*message_kwargs)
+### *class* discorddol.Channels(guild_id, `*`, backend=None, token=None, cache_store=None, include_threads=False, \*\*message_kwargs)
 
 Bases: [`Mapping`](https://docs.python.org/3/library/collections.abc.html#collections.abc.Mapping)
 
@@ -141,7 +141,7 @@ Drop the cached channel listing so the next access refetches it.
 * **Return type:**
   [`Channels`](discorddol.base.html.md#discorddol.base.Channels)
 
-### *class* discorddol.DictBackend(, guilds=None, channels=None, messages=None, threads=None)
+### *class* discorddol.DictBackend(`*`, guilds=None, channels=None, messages=None, threads=None)
 
 Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
 
@@ -159,7 +159,7 @@ In-memory backend over plain dicts. Real enough for tests, fixtures and exports.
 [{'id': '100', 'content': 'hi'}]
 ```
 
-#### archived_threads(channel_id, , private=False)
+#### archived_threads(channel_id, `*`, private=False)
 
 The threads under `channel_id` marked `archived`: public, or private ones.
 
@@ -198,7 +198,7 @@ DMs belong to no guild: store them under any key, `'@me'` by convention.
 * **Return type:**
   [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)
 
-#### messages(channel_id, , limit=None, after=None, before=None, oldest_first=True, \*\*kwargs)
+#### messages(channel_id, `*`, limit=None, after=None, before=None, oldest_first=True, \*\*kwargs)
 
 Stored messages, filtered the way [`DiscordRest.messages()`](#discorddol.DiscordRest.messages) filters them.
 
@@ -238,7 +238,7 @@ large export wants (`export_guild` does it for you):
 'fake'
 ```
 
-#### archived_threads(channel_id, , private=False)
+#### archived_threads(channel_id, `*`, private=False)
 
 List a channel’s archived threads: the public ones, or the private ones.
 
@@ -281,7 +281,7 @@ List servers the bot has been added to.
 * **Return type:**
   [`list`](https://docs.python.org/3/builtins/stdtypes.html#list)[[`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)]
 
-#### messages(channel_id, , limit=None, after=None, before=None, oldest_first=True)
+#### messages(channel_id, `*`, limit=None, after=None, before=None, oldest_first=True)
 
 Fetch a channel’s message history. `limit=None` means the whole thing.
 
@@ -301,7 +301,7 @@ The methods are synchronous: never call them from inside a running event loop.
 * **Return type:**
   [`DiscordRest`](discorddol.base.html.md#discorddol.base.DiscordRest)
 
-#### send_message(channel_id, text, , allowed_mentions=None, reply_to=None)
+#### send_message(channel_id, text, `*`, allowed_mentions=None, reply_to=None)
 
 Post a message to a channel. The one write operation; needs Send Messages.
 
@@ -342,7 +342,7 @@ Bases: [`PermissionError`](https://docs.python.org/3/builtins/exceptions.html#Pe
 
 Discord refused a request (HTTP 403): the bot’s role lacks a permission for it.
 
-### *class* discorddol.Guilds(, backend=None, token=None, cache_store=None, \*\*channels_kwargs)
+### *class* discorddol.Guilds(`*`, backend=None, token=None, cache_store=None, \*\*channels_kwargs)
 
 Bases: [`Mapping`](https://docs.python.org/3/library/collections.abc.html#collections.abc.Mapping)
 
@@ -375,7 +375,7 @@ Bases: [`LookupError`](https://docs.python.org/3/builtins/exceptions.html#Lookup
 
 Discord has no such object (HTTP 404), or does not show it to the bot.
 
-### discorddol.as_text(messages, , with_timestamps=True)
+### discorddol.as_text(messages, `*`, with_timestamps=True)
 
 Render message dicts as a readable transcript – the form you feed to an LLM.
 
@@ -403,7 +403,7 @@ ada:
 * **Return type:**
   [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)
 
-### discorddol.cached_channel_ids(, cache_dir=None)
+### discorddol.cached_channel_ids(`*`, cache_dir=None)
 
 Channel ids appearing in cached attachment URLs, counted by cached attachment.
 
@@ -445,7 +445,7 @@ known), so its audience can be read off the record.
 * **Return type:**
   [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)
 
-### discorddol.export_guild(guild_id, out_dir, , backend=None, token=None, guild_name=None, page_size=1000, private_threads=True, preflight=True, sample_size=20, log=None)
+### discorddol.export_guild(guild_id, out_dir, `*`, backend=None, token=None, guild_name=None, page_size=1000, private_threads=True, preflight=True, sample_size=20, log=None)
 
 Export every channel of a guild the bot can read into `out_dir`.
 
@@ -476,7 +476,7 @@ messages make a full sample for it. `log` gets one line per channel.
 * **Return type:**
   [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)
 
-### discorddol.extract_channel_attachments(channel_id, , out_dir, cache_dir=None)
+### discorddol.extract_channel_attachments(channel_id, `*`, out_dir, cache_dir=None)
 
 Write every cached attachment belonging to `channel_id` out to `out_dir`.
 
@@ -510,7 +510,7 @@ Discord holds a forward: a snapshot of the original).
 * **Return type:**
   [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)
 
-### discorddol.orphan_channel_ids(guild_id, , backend=None, token=None, cache_dir=None)
+### discorddol.orphan_channel_ids(guild_id, `*`, backend=None, token=None, cache_dir=None)
 
 Cached channel ids that no longer exist in `guild_id` – deleted channels.
 

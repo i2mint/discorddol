@@ -110,7 +110,7 @@ Bases: [`RuntimeError`](https://docs.python.org/3/builtins/exceptions.html#Runti
 
 Message bodies come back blank: the bot’s Message Content Intent is off.
 
-### discorddol.export.check_message_content(backend, channels, , sample_size=20, min_channels=4, max_blank_share=0.5)
+### discorddol.export.check_message_content(backend, channels, `*`, sample_size=20, min_channels=4, max_blank_share=0.5)
 
 Refuse to export blank messages: sample recent messages and check their content.
 
@@ -149,7 +149,7 @@ repository, so exported messages are not committed by accident.
 * **Return type:**
   [`Path`](https://docs.python.org/3/library/pathlib.html#pathlib.Path)
 
-### discorddol.export.export_guild(guild_id, out_dir, , backend=None, token=None, guild_name=None, page_size=1000, private_threads=True, preflight=True, sample_size=20, log=None)
+### discorddol.export.export_guild(guild_id, out_dir, `*`, backend=None, token=None, guild_name=None, page_size=1000, private_threads=True, preflight=True, sample_size=20, log=None)
 
 Export every channel of a guild the bot can read into `out_dir`.
 

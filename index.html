@@ -203,7 +203,7 @@
 </span><span id="line-3"><span class="n">channels</span> <span class="o">=</span> <span class="n">Channels</span><span class="p">(</span><span class="n">guild_id</span><span class="p">,</span> <span class="n">cache_store</span><span class="o">=</span><span class="n">JsonFiles</span><span class="p">(</span><span class="s2">"~/.cache/discord"</span><span class="p">))</span>
 </span></code></pre></div>
 </div>
-<p>Use <code class="docutils literal notranslate"><span class="pre">JsonFiles</span></code> rather than <code class="docutils literal notranslate"><span class="pre">Files</span></code> — cached values are lists of dicts, not bytes. The cache is keyed by channel id and survives across processes, so a second run of a long export starts from what the first one already fetched.</p>
+<p>Use <code class="docutils literal notranslate"><span class="pre">JsonFiles</span></code> rather than <code class="docutils literal notranslate"><span class="pre">Files</span></code> — cached values are lists of dicts, not bytes. The cache is keyed by channel id (with <code class="docutils literal notranslate"><span class="pre">+threads</span></code> when <code class="docutils literal notranslate"><span class="pre">include_threads=True</span></code>) and survives across processes: a later read fetches only the messages posted since the newest cached one, so a second run of a long export starts from what the first one already fetched. Reads limited by <code class="docutils literal notranslate"><span class="pre">limit</span></code>, <code class="docutils literal notranslate"><span class="pre">after</span></code> or <code class="docutils literal notranslate"><span class="pre">before</span></code> are not cached. That top-up costs a few requests per channel, more when many messages are new (with <code class="docutils literal notranslate"><span class="pre">include_threads</span></code>, also the thread listing and a few per thread), edits and deletions of cached messages are not picked up, and if it fails the cached messages are returned with a warning. Clear a cache written by discorddol 0.0.8 or earlier once: it may hold partial reads.</p>
 </section>
 <section id="exporting-a-whole-server">
 <h2>Exporting a whole server<a @click.prevent="window.navigator.clipboard.writeText($el.href); $el.setAttribute('data-tooltip', 'Copied!'); setTimeout(() =&gt; $el.setAttribute('data-tooltip', 'Copy link to this element'), 2000)" aria-label="Copy link to this element" class="headerlink" data-tooltip="Copy link to this element" href="#exporting-a-whole-server" x-intersect.margin.0%.0%.-70%.0%="activeSection = '#exporting-a-whole-server'">¶</a></h2>
@@ -300,7 +300,7 @@
 
 </section>
 </section>
-<p class="epythet-provenance" style="font-size:.8em;opacity:.65;margin-top:2.5em;text-align:right">built 2026-12-06 01:20 UTC from <a href="https://github.com/i2mint/discorddol/commit/45769426fa333dee67e399e1dcf823f378873c15">4576942</a> (main) · discorddol 0.0.7 · <a href="about-this-build.html">about this build</a></p>
+<p class="epythet-provenance" style="font-size:.8em;opacity:.65;margin-top:2.5em;text-align:right">built 2026-12-23 15:53 UTC from <a href="https://github.com/i2mint/discorddol/commit/e2692bd2156788978c0a1aec5f01bf4244e7409d">e2692bd</a> (main) · discorddol 0.0.8 · <a href="about-this-build.html">about this build</a></p>
 </div></div><aside class="hidden text-sm xl:block" id="right-sidebar">
 <div class="sticky top-16 -mt-10 max-h-[calc(100vh-5rem)] h-full overflow-y-auto pt-6 space-y-2"><p class="font-medium">On this page</p>
 <ul>
@@ -324,7 +324,7 @@
 </div>
 </footer>
 </div>
-<script src="_static/documentation_options.js?v=bbaf98b3"></script>
+<script src="_static/documentation_options.js?v=53b53b71"></script>
 <script src="_static/doctools.js?v=fd6eb6e6"></script>
 <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
 <script src="_static/clipboard.min.js?v=a7894cd8"></script>

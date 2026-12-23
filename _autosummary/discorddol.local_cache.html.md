@@ -44,7 +44,7 @@ cache directory, which the running Discord client owns.
 | [`CachedAttachments`](#discorddol.local_cache.CachedAttachments)(\*[, cache_dir])   | Mapping: channel id -> list of cached attachment records on this machine.   |
 |---------------------------------------------------------------------------------------|-----------------------------------------------------------------------------|
 
-### *class* discorddol.local_cache.CachedAttachments(, cache_dir=None)
+### *class* discorddol.local_cache.CachedAttachments(`*`, cache_dir=None)
 
 Bases: [`Mapping`](https://docs.python.org/3/library/collections.abc.html#collections.abc.Mapping)
 
@@ -53,7 +53,7 @@ Mapping: channel id -> list of cached attachment records on this machine.
 A read-only view of what the local Discord client still holds, usable after the
 channel itself is gone.
 
-### discorddol.local_cache.cached_attachment_refs(, cache_dir=None)
+### discorddol.local_cache.cached_attachment_refs(`*`, cache_dir=None)
 
 Yield one record per cached attachment URL found in the cache.
 
@@ -63,7 +63,7 @@ Streams rather than accumulating, so a multi-gigabyte cache stays cheap to scan.
 * **Return type:**
   [`Iterator`](https://docs.python.org/3/library/typing.html#typing.Iterator)[[`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)]
 
-### discorddol.local_cache.cached_channel_ids(, cache_dir=None)
+### discorddol.local_cache.cached_channel_ids(`*`, cache_dir=None)
 
 Channel ids appearing in cached attachment URLs, counted by cached attachment.
 
@@ -73,7 +73,7 @@ one you actually spent time in.
 * **Return type:**
   [`Counter`](https://docs.python.org/3/library/collections.html#collections.Counter)
 
-### discorddol.local_cache.discord_cache_dir(, app='discord')
+### discorddol.local_cache.discord_cache_dir(`*`, app='discord')
 
 Default Discord desktop cache directory for this platform.
 
@@ -85,7 +85,7 @@ True
 * **Return type:**
   [`Path`](https://docs.python.org/3/library/pathlib.html#pathlib.Path)
 
-### discorddol.local_cache.extract_channel_attachments(channel_id, , out_dir, cache_dir=None)
+### discorddol.local_cache.extract_channel_attachments(channel_id, `*`, out_dir, cache_dir=None)
 
 Write every cached attachment belonging to `channel_id` out to `out_dir`.
 
@@ -97,7 +97,7 @@ by opening it.
 * **Return type:**
   [`list`](https://docs.python.org/3/builtins/stdtypes.html#list)[[`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)]
 
-### discorddol.local_cache.orphan_channel_ids(guild_id, , backend=None, token=None, cache_dir=None)
+### discorddol.local_cache.orphan_channel_ids(guild_id, `*`, backend=None, token=None, cache_dir=None)
 
 Cached channel ids that no longer exist in `guild_id` – deleted channels.
 
