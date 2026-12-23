@@ -87,7 +87,9 @@ Fetching a busy channel is slow and rate-limited, so pass any `MutableMapping` a
 ```python
 from dol import JsonFiles, mk_dirs_if_missing
 
-channels = Channels(guild_id, cache_store=mk_dirs_if_missing(JsonFiles("~/.cache/discord")))
+channels = Channels(
+    guild_id, cache_store=mk_dirs_if_missing(JsonFiles("~/.cache/discord"))
+)
 ```
 
 Use `JsonFiles` rather than `Files` — cached values are lists of dicts, not bytes — and `mk_dirs_if_missing`, since a dol file store does not make its folder. If the cache cannot be written, the fetched messages are still returned, with a warning. The cache is keyed by channel id (with `+threads` when `include_threads=True`) and survives across processes: a later read fetches only the messages posted since the newest cached one, so a second run of a long export starts from what the first one already fetched. Reads limited by `limit`, `after` or `before` are not cached. That top-up costs a few requests per channel, more when many messages are new (with `include_threads`, also the thread listing and a few per thread), edits and deletions of cached messages are not picked up, and if it fails the cached messages are returned with a warning. Clear a cache written by discorddol 0.0.8 or earlier once: it may hold partial reads.
