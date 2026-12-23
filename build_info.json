@@ -1,32 +1,32 @@
 {
   "schema_version": 1,
-  "built_at": "2026-12-23T16:40:37Z",
+  "built_at": "2026-12-23T16:42:42Z",
   "package": {
     "name": "discorddol",
-    "version": "0.0.9",
+    "version": "0.0.10",
     "display_name": "discorddol",
     "source": "pyproject.toml"
   },
   "git": {
     "available": true,
-    "commit": "4139f72526ff6d32c2e336a8457e89fb1e825990",
-    "short_commit": "4139f72",
+    "commit": "6c84b3ce8cca9f4437640ba273450449a0b3cc7a",
+    "short_commit": "6c84b3c",
     "branch": "main",
     "tags": [],
     "dirty": false,
     "remote_url": "https://github.com/i2mint/discorddol",
-    "commit_url": "https://github.com/i2mint/discorddol/commit/4139f72526ff6d32c2e336a8457e89fb1e825990",
+    "commit_url": "https://github.com/i2mint/discorddol/commit/6c84b3ce8cca9f4437640ba273450449a0b3cc7a",
     "error": null
   },
   "ci": {
     "provider": "github",
     "repository": "i2mint/discorddol",
-    "sha": "4139f72526ff6d32c2e336a8457e89fb1e825990",
+    "sha": "6c84b3ce8cca9f4437640ba273450449a0b3cc7a",
     "sha_in_history": true,
     "ref": "refs/heads/main",
     "ref_name": "main",
-    "run_id": "51384175188",
-    "run_url": "https://github.com/i2mint/discorddol/actions/runs/51384175188",
+    "run_id": "51384585363",
+    "run_url": "https://github.com/i2mint/discorddol/actions/runs/51384585363",
     "server_url": "https://github.com"
   },
   "tools": {
@@ -60,16 +60,16 @@
   },
   "pypi": {
     "checked": true,
-    "latest": "0.0.10",
+    "latest": "0.0.11",
     "relation": "behind",
     "error": null
   },
-  "reproduce": "git clone https://github.com/i2mint/discorddol && cd discorddol\ngit checkout 4139f72526ff6d32c2e336a8457e89fb1e825990\npip install \"epythet==0.2.29\"\nepythet quickstart . --ignore tests/ scrap/ examples/",
+  "reproduce": "git clone https://github.com/i2mint/discorddol && cd discorddol\ngit checkout 6c84b3ce8cca9f4437640ba273450449a0b3cc7a\npip install \"epythet==0.2.29\"\nepythet quickstart . --ignore tests/ scrap/ examples/",
   "warnings": [],
   "alignment": {
     "aligned": false,
     "notes": [
-      "The documented version (0.0.9) is behind the latest release on PyPI (0.0.10): `pip install discorddol` gives newer code than these docs describe."
+      "The documented version (0.0.10) is behind the latest release on PyPI (0.0.11): `pip install discorddol` gives newer code than these docs describe."
     ]
   }
 }

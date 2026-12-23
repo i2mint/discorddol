@@ -1,17 +1,17 @@
 # About this build
 
-This documentation was built on **2026-12-23 16:40 UTC** from commit 4139f72 on branch main, for **discorddol 0.0.9** (from pyproject.toml).
+This documentation was built on **2026-12-23 16:42 UTC** from commit 6c84b3c on branch main, for **discorddol 0.0.10** (from pyproject.toml).
 
 #### WARNING
 The documentation and the package may be misaligned:
 
-- The documented version (0.0.9) is behind the latest release on PyPI (0.0.10): `pip install discorddol` gives newer code than these docs describe.
+- The documented version (0.0.10) is behind the latest release on PyPI (0.0.11): `pip install discorddol` gives newer code than these docs describe.
 
 ## Source
 
 |                     |                                          |
 |---------------------|------------------------------------------|
-| Commit              | 4139f72526ff6d32c2e336a8457e89fb1e825990 |
+| Commit              | 6c84b3ce8cca9f4437640ba273450449a0b3cc7a |
 | Branch              | main                                     |
 | Tags at this commit | none                                     |
 | Working tree        | clean                                    |
@@ -22,9 +22,9 @@ The documentation and the package may be misaligned:
 |              |                                                                               |
 |--------------|-------------------------------------------------------------------------------|
 | Repository   | i2mint/discorddol                                                             |
-| Run          | 51384175188                                                                   |
+| Run          | 51384585363                                                                   |
 | Ref          | refs/heads/main                                                               |
-| Event commit | 4139f72526ff6d32c2e336a8457e89fb1e825990 (in the history of the built commit) |
+| Event commit | 6c84b3ce8cca9f4437640ba273450449a0b3cc7a (in the history of the built commit) |
 
 ## Tools
 
@@ -49,13 +49,13 @@ The documentation and the package may be misaligned:
 
 ## Package on PyPI
 
-Latest release: 0.0.10, newer than the documented version (0.0.9).
+Latest release: 0.0.11, newer than the documented version (0.0.10).
 
 ## Reproduce
 
 ```bash
 git clone https://github.com/i2mint/discorddol && cd discorddol
-git checkout 4139f72526ff6d32c2e336a8457e89fb1e825990
+git checkout 6c84b3ce8cca9f4437640ba273450449a0b3cc7a
 pip install "epythet==0.2.29"
 epythet quickstart . --ignore tests/ scrap/ examples/
 ```

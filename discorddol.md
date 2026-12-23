@@ -1,4 +1,4 @@
-> built 2026-12-23 16:40 UTC from 4139f72 (main) · discorddol 0.0.9. Details: build_info.json
+> built 2026-12-23 16:42 UTC from 6c84b3c (main) · discorddol 0.0.10. Details: build_info.json
 
 # index.html.md
 
@@ -91,7 +91,9 @@ Fetching a busy channel is slow and rate-limited, so pass any `MutableMapping` a
 ```python
 from dol import JsonFiles, mk_dirs_if_missing
 
-channels = Channels(guild_id, cache_store=mk_dirs_if_missing(JsonFiles("~/.cache/discord")))
+channels = Channels(
+    guild_id, cache_store=mk_dirs_if_missing(JsonFiles("~/.cache/discord"))
+)
 ```
 
 Use `JsonFiles` rather than `Files` — cached values are lists of dicts, not bytes — and `mk_dirs_if_missing`, since a dol file store does not make its folder. If the cache cannot be written, the fetched messages are still returned, with a warning. The cache is keyed by channel id (with `+threads` when `include_threads=True`) and survives across processes: a later read fetches only the messages posted since the newest cached one, so a second run of a long export starts from what the first one already fetched. Reads limited by `limit`, `after` or `before` are not cached. That top-up costs a few requests per channel, more when many messages are new (with `include_threads`, also the thread listing and a few per thread), edits and deletions of cached messages are not picked up, and if it fails the cached messages are returned with a warning. Clear a cache written by discorddol 0.0.8 or earlier once: it may hold partial reads.
@@ -1586,18 +1588,18 @@ Render a channel as readable transcript text – the form to feed an LLM.
 
 # About this build
 
-This documentation was built on **2026-12-23 16:40 UTC** from commit 4139f72 on branch main, for **discorddol 0.0.9** (from pyproject.toml).
+This documentation was built on **2026-12-23 16:42 UTC** from commit 6c84b3c on branch main, for **discorddol 0.0.10** (from pyproject.toml).
 
 #### WARNING
 The documentation and the package may be misaligned:
 
-- The documented version (0.0.9) is behind the latest release on PyPI (0.0.10): `pip install discorddol` gives newer code than these docs describe.
+- The documented version (0.0.10) is behind the latest release on PyPI (0.0.11): `pip install discorddol` gives newer code than these docs describe.
 
 ## Source
 
 |                     |                                          |
 |---------------------|------------------------------------------|
-| Commit              | 4139f72526ff6d32c2e336a8457e89fb1e825990 |
+| Commit              | 6c84b3ce8cca9f4437640ba273450449a0b3cc7a |
 | Branch              | main                                     |
 | Tags at this commit | none                                     |
 | Working tree        | clean                                    |
@@ -1608,9 +1610,9 @@ The documentation and the package may be misaligned:
 |              |                                                                               |
 |--------------|-------------------------------------------------------------------------------|
 | Repository   | i2mint/discorddol                                                             |
-| Run          | 51384175188                                                                   |
+| Run          | 51384585363                                                                   |
 | Ref          | refs/heads/main                                                               |
-| Event commit | 4139f72526ff6d32c2e336a8457e89fb1e825990 (in the history of the built commit) |
+| Event commit | 6c84b3ce8cca9f4437640ba273450449a0b3cc7a (in the history of the built commit) |
 
 ## Tools
 
@@ -1635,13 +1637,13 @@ The documentation and the package may be misaligned:
 
 ## Package on PyPI
 
-Latest release: 0.0.10, newer than the documented version (0.0.9).
+Latest release: 0.0.11, newer than the documented version (0.0.10).
 
 ## Reproduce
 
 ```bash
 git clone https://github.com/i2mint/discorddol && cd discorddol
-git checkout 4139f72526ff6d32c2e336a8457e89fb1e825990
+git checkout 6c84b3ce8cca9f4437640ba273450449a0b3cc7a
 pip install "epythet==0.2.29"
 epythet quickstart . --ignore tests/ scrap/ examples/
 ```
