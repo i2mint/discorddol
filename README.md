@@ -90,7 +90,7 @@ from dol import JsonFiles
 channels = Channels(guild_id, cache_store=JsonFiles("~/.cache/discord"))
 ```
 
-Use `JsonFiles` rather than `Files` — cached values are lists of dicts, not bytes. The cache is keyed by channel id and survives across processes, so a second run of a long export starts from what the first one already fetched.
+Use `JsonFiles` rather than `Files` — cached values are lists of dicts, not bytes. The cache is keyed by channel id (with `+threads` when `include_threads=True`) and survives across processes: a later read fetches only the messages posted since the newest cached one, so a second run of a long export starts from what the first one already fetched. Reads limited by `limit`, `after` or `before` are not cached.
 
 ## Exporting a whole server
 

@@ -804,6 +804,19 @@ class DictBackend:
         return found if limit is None else found[:limit]
 
 
+def _last_message_id(messages) -> Optional[str]:
+    """The id of the newest of ``messages`` (ids are snowflakes: they grow with time).
+
+    >>> _last_message_id([{'id': '9'}, {'id': '12'}, {'id': '10'}])
+    '12'
+    >>> _last_message_id([{'id': 'x'}]) is None
+    True
+    """
+    ids = [m.get("id") for m in messages]
+    ids = [str(i) for i in ids if str(i).isdigit()]
+    return max(ids, key=int) if ids else None
+
+
 def _dflt_backend(backend, token):
     return DiscordRest(token=token) if backend is None else backend
 
@@ -907,21 +920,45 @@ class Channels(Mapping):
 
     def __getitem__(self, key) -> list[dict]:
         record = self._records()[self._resolve(key)]
+        if self.cache_store is None or not self._reads_whole_channels():
+            return self._fetch(record)  # a part of a channel is not cached
+        cache_key = record["id"] + ("+threads" if self.include_threads else "")
+        cached = self.cache_store.get(cache_key)
+        last_id = _last_message_id(cached) if cached else None
+        if last_id is None:
+            messages = self._fetch(record)
+        else:  # the cached read, and what was posted since
+            newer = self._fetch(record, after=last_id)
+            if not newer:
+                return cached
+            oldest_first = self.message_kwargs.get("oldest_first", True)
+            messages = list(cached) + newer if oldest_first else newer + list(cached)
+            if self.include_threads:
+                messages.sort(key=lambda m: m.get("created_at") or "")
+        self.cache_store[cache_key] = messages
+        return messages
+
+    def _reads_whole_channels(self) -> bool:
+        """Whether reads take whole channels (no ``limit``, ``after`` or ``before``)."""
+        return all(
+            self.message_kwargs.get(bound) is None
+            for bound in ("limit", "after", "before")
+        )
+
+    def _fetch(self, record: dict, *, after=None) -> list[dict]:
+        """The channel's messages (and its threads', if asked), after ``after`` if given."""
         channel_id = record["id"]
-        if self.cache_store is not None and channel_id in self.cache_store:
-            return self.cache_store[channel_id]
+        kwargs = dict(self.message_kwargs)
+        if after is not None:
+            kwargs["after"] = after
         if channel_kind(record) in NO_HISTORY_KINDS:
             messages = []
         else:
-            messages = self.backend.messages(channel_id, **self.message_kwargs)
+            messages = list(self.backend.messages(channel_id, **kwargs))
         if self.include_threads:
             for thread in self.backend.threads(channel_id):
-                messages.extend(
-                    self.backend.messages(thread["id"], **self.message_kwargs)
-                )
+                messages.extend(self.backend.messages(thread["id"], **kwargs))
             messages.sort(key=lambda m: m.get("created_at") or "")
-        if self.cache_store is not None:
-            self.cache_store[channel_id] = messages
         return messages
 
     def __iter__(self) -> Iterator[str]:
