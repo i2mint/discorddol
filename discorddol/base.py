@@ -951,7 +951,14 @@ class Channels(Mapping):
             messages = list(cached) + newer
             if self.include_threads:
                 messages.sort(key=lambda m: m.get("created_at") or "")
-        self.cache_store[cache_key] = messages
+        try:
+            self.cache_store[cache_key] = messages
+        except Exception as error:  # a missing folder, a full disk...: keep the fetch
+            warnings.warn(
+                f"Could not write channel {record['id']} to the cache ({error!r}); "
+                "returning the fetched messages.",
+                stacklevel=2,
+            )
         return in_read_order(messages)
 
     def _reads_whole_channels(self) -> bool:

@@ -1,0 +1,27 @@
+"""A cache that cannot be written still returns what was fetched; the README's
+persistent cache works on first use."""
+
+import pytest
+
+from discorddol import Channels
+from discorddol.tests.test_smoke import backend  # noqa: F401  (fixture)
+
+
+class _ReadOnly(dict):
+    def __setitem__(self, key, value):
+        raise OSError("read-only cache")
+
+
+def test_a_failed_cache_write_still_returns_the_messages(backend):  # noqa: F811
+    channels = Channels('1', backend=backend, cache_store=_ReadOnly())
+    with pytest.warns(UserWarning, match='cache'):
+        assert [m['id'] for m in channels['feedback']] == ['100', '101']
+
+
+def test_the_readme_persistent_cache_works_on_first_use(backend, tmp_path):  # noqa: F811
+    from dol import JsonFiles, mk_dirs_if_missing
+
+    cache = mk_dirs_if_missing(JsonFiles(str(tmp_path / 'not-yet' / 'discord')))
+    channels = Channels('1', backend=backend, cache_store=cache)
+    assert [m['id'] for m in channels['feedback']] == ['100', '101']
+    assert [m['id'] for m in cache['10']] == ['100', '101']
