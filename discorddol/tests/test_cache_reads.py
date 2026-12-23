@@ -37,3 +37,28 @@ def test_with_and_without_threads_are_cached_apart(backend):  # noqa: F811
         '1', backend=backend, cache_store=cache, include_threads=True
     )['feedback']
     assert len(with_threads) == len(without) + 1
+
+
+def test_the_cache_holds_one_order_whatever_order_reads_ask_for(backend):  # noqa: F811
+    cache = {}
+    newest = Channels('1', backend=backend, cache_store=cache, oldest_first=False)
+    assert [m['id'] for m in newest['feedback']] == ['101', '100']
+    backend._messages['10'].append(_message('102', 3))
+    oldest = Channels('1', backend=backend, cache_store=cache)
+    assert [m['id'] for m in oldest['feedback']] == ['100', '101', '102']
+    assert [m['id'] for m in newest['feedback']] == ['102', '101', '100']
+
+
+def test_a_failed_renewal_serves_the_cache(backend):  # noqa: F811
+    import pytest
+
+    cache = {}
+    channels = Channels('1', backend=backend, cache_store=cache)
+    first = channels['feedback']
+
+    def offline(*args, **kwargs):
+        raise ConnectionError('offline')
+
+    backend.messages = offline
+    with pytest.warns(UserWarning, match='cached'):
+        assert channels['feedback'] == first

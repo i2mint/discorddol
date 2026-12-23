@@ -31,6 +31,7 @@ import contextlib
 import operator
 import os
 import threading
+import warnings
 from collections.abc import Mapping
 from datetime import datetime
 from typing import Any, Callable, Iterator, MutableMapping, Optional, Protocol, Union
@@ -922,21 +923,35 @@ class Channels(Mapping):
         record = self._records()[self._resolve(key)]
         if self.cache_store is None or not self._reads_whole_channels():
             return self._fetch(record)  # a part of a channel is not cached
+        # the cache holds a channel oldest first, whatever order reads ask for
+        newest_first = not self.include_threads and not self.message_kwargs.get(
+            "oldest_first", True
+        )
+
+        def in_read_order(messages):
+            return messages[::-1] if newest_first else messages
+
         cache_key = record["id"] + ("+threads" if self.include_threads else "")
         cached = self.cache_store.get(cache_key)
         last_id = _last_message_id(cached) if cached else None
         if last_id is None:
-            messages = self._fetch(record)
+            messages = in_read_order(self._fetch(record))
         else:  # the cached read, and what was posted since
-            newer = self._fetch(record, after=last_id)
+            try:
+                newer = in_read_order(self._fetch(record, after=last_id))
+            except Exception as error:  # offline, forbidden...: the cache still serves
+                warnings.warn(
+                    f"Could not fetch the newer messages of channel {record['id']} "
+                    f"({error!r}); returning the cached ones."
+                )
+                return in_read_order(list(cached))
             if not newer:
-                return cached
-            oldest_first = self.message_kwargs.get("oldest_first", True)
-            messages = list(cached) + newer if oldest_first else newer + list(cached)
+                return in_read_order(list(cached))
+            messages = list(cached) + newer
             if self.include_threads:
                 messages.sort(key=lambda m: m.get("created_at") or "")
         self.cache_store[cache_key] = messages
-        return messages
+        return in_read_order(messages)
 
     def _reads_whole_channels(self) -> bool:
         """Whether reads take whole channels (no ``limit``, ``after`` or ``before``)."""
