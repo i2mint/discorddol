@@ -827,6 +827,25 @@ def _dflt_backend(backend, token):
 # --------------------------------------------------------------------------------------
 
 
+def _resolve_key(records: Mapping, key: str, *, kind: str) -> Optional[str]:
+    """The store key of ``key``: a store key, an id, or a name only one record has.
+
+    A name several records share (two channels, a forum post titled as a channel)
+    raises ``KeyError`` naming their ids, rather than picking one of them.
+    Returns ``None`` when nothing matches.
+    """
+    if key in records:
+        return key
+    for store_key, record in records.items():
+        if record["id"] == key:
+            return store_key
+    named = [k for k, record in records.items() if record.get("name") == key]
+    if len(named) > 1:
+        ids = sorted(records[k]["id"] for k in named)
+        raise KeyError(f"Several {kind}s are named {key!r}; use one of the ids {ids}")
+    return named[0] if named else None
+
+
 class _ChannelInfo(Mapping):
     """Mapping: channel name (or id) -> channel metadata dict."""
 
@@ -909,11 +928,9 @@ class Channels(Mapping):
         """Map a user-supplied key (name, '#name', or id) onto a store key."""
         key = str(key).lstrip("#")
         records = self._records()
-        if key in records:
-            return key
-        for store_key, record in records.items():
-            if record["id"] == key or record.get("name") == key:
-                return store_key
+        store_key = _resolve_key(records, key, kind="channel")
+        if store_key is not None:
+            return store_key
         raise KeyError(
             f"No channel {key!r} in guild {self.guild_id}. "
             f"Available: {sorted(records)[:20]}" + ("..." if len(records) > 20 else "")
@@ -1042,11 +1059,9 @@ class Guilds(Mapping):
     def _resolve(self, key) -> str:
         key = str(key)
         records = self._records()
-        if key in records:
-            return key
-        for store_key, record in records.items():
-            if record["id"] == key or record.get("name") == key:
-                return store_key
+        store_key = _resolve_key(records, key, kind="guild")
+        if store_key is not None:
+            return store_key
         raise KeyError(f"No guild {key!r}. Available: {sorted(records)}")
 
     def __getitem__(self, key) -> Channels:
