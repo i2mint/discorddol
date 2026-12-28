@@ -30,6 +30,7 @@ import asyncio
 import contextlib
 import operator
 import os
+import sys
 import threading
 import warnings
 from collections.abc import Mapping
@@ -846,6 +847,34 @@ def _resolve_key(records: Mapping, key: str, *, kind: str) -> Optional[str]:
     return named[0] if named else None
 
 
+def _fetch_errors() -> tuple:
+    """The errors of a fetch that has merely failed (network, HTTP, permissions).
+
+    Anything else, such as a ``TypeError`` from a backend that does not take ``after``,
+    or the ``RuntimeError`` of a missing token, is not a failed fetch and is raised.
+    """
+    errors: tuple = (OSError, asyncio.TimeoutError, NotFound)  # Forbidden is an OSError
+    try:
+        import aiohttp
+        import discord
+    except ImportError:
+        return errors
+    return errors + (discord.DiscordException, aiohttp.ClientError)
+
+
+def _warn_at_caller(message: str) -> None:
+    """Warn, pointing at the first frame outside this module and ``collections.abc``.
+
+    A fixed ``stacklevel`` points at the caller for ``channels[key]`` but inside
+    ``collections.abc`` for ``.get()``, ``.values()`` and ``.items()``.
+    """
+    own = {__name__, "_collections_abc", "collections.abc"}
+    level, frame = 1, sys._getframe(1)
+    while frame is not None and frame.f_globals.get("__name__") in own:
+        level, frame = level + 1, frame.f_back
+    warnings.warn(message, stacklevel=level + 1)
+
+
 class _ChannelInfo(Mapping):
     """Mapping: channel name (or id) -> channel metadata dict."""
 
@@ -868,6 +897,10 @@ class Channels(Mapping):
     Keys are channel names when unambiguous, and channel ids otherwise. Lookup accepts
     either form, plus a leading ``#``, so ``channels['#dev']`` and ``channels['dev']``
     and ``channels['10']`` all work.
+
+    With a ``cache_store``, a read returns a new list, but its message dicts are the
+    cache's own when the store keeps objects in memory (a ``dict``): copy a message
+    before changing it. A store that serializes (``JsonFiles``) hands out fresh ones.
 
     A forum or a category has no messages of its own, so it maps to an empty list; with
     ``include_threads=True`` a forum maps to the messages of its posts.
@@ -956,11 +989,10 @@ class Channels(Mapping):
         else:  # the cached read, and what was posted since
             try:
                 newer = in_read_order(self._fetch(record, after=last_id))
-            except Exception as error:  # offline, forbidden...: the cache still serves
-                warnings.warn(
+            except _fetch_errors() as error:  # offline, forbidden...: the cache still serves
+                _warn_at_caller(
                     f"Could not fetch the newer messages of channel {record['id']} "
-                    f"({error!r}); returning the cached ones.",
-                    stacklevel=2,
+                    f"({error!r}); returning the cached ones."
                 )
                 return in_read_order(cached)
             if not newer:
@@ -971,10 +1003,9 @@ class Channels(Mapping):
         try:
             self.cache_store[cache_key] = messages
         except Exception as error:  # a missing folder, a full disk...: keep the fetch
-            warnings.warn(
+            _warn_at_caller(
                 f"Could not write channel {record['id']} to the cache ({error!r}); "
-                "returning the fetched messages.",
-                stacklevel=2,
+                "returning the fetched messages."
             )
         return in_read_order(messages)
 

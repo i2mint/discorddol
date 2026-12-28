@@ -72,3 +72,77 @@ def test_changing_a_returned_list_leaves_the_cache_alone(backend):  # noqa: F811
     channels['feedback'].append('nor this')
     assert [m['id'] for m in cache['10']] == ['100', '101', '102']
     assert [m['id'] for m in channels['feedback']] == ['100', '101', '102']
+
+
+def test_a_programming_error_in_the_renewal_is_not_hidden(backend):  # noqa: F811
+    import pytest
+
+    cache = {}
+    channels = Channels('1', backend=backend, cache_store=cache)
+    channels['feedback']
+
+    def no_after(channel_id, **kwargs):  # a backend whose messages() takes no ``after``
+        raise TypeError("unexpected keyword argument 'after'")
+
+    backend.messages = no_after
+    with pytest.raises(TypeError):
+        channels['feedback']
+
+
+def test_a_failed_renewal_warns_at_the_caller_through_get_as_through_getitem(backend):  # noqa: F811
+    import warnings
+
+    cache = {}
+    channels = Channels('1', backend=backend, cache_store=cache)
+    channels['feedback']
+
+    def offline(*args, **kwargs):
+        raise ConnectionError('offline')
+
+    backend.messages = offline
+    for access in (
+        lambda: channels['feedback'],
+        lambda: channels.get('feedback'),
+    ):
+        with warnings.catch_warnings(record=True) as caught:
+            warnings.simplefilter('always')
+            access()
+        assert [w.filename for w in caught if 'cached' in str(w.message)] == [
+            __file__
+        ]
+
+
+def test_the_lists_of_a_read_with_nothing_newer_and_of_a_failed_renewal_are_new(backend):  # noqa: F811
+    import pytest
+
+    cache = {}
+    channels = Channels('1', backend=backend, cache_store=cache)
+    channels['feedback']  # fills the cache
+    nothing_newer = channels['feedback']
+    nothing_newer.append('not a message')
+    assert [m['id'] for m in cache['10']] == ['100', '101']
+
+    def offline(*args, **kwargs):
+        raise ConnectionError('offline')
+
+    backend.messages = offline
+    with pytest.warns(UserWarning, match='cached'):
+        served = channels['feedback']
+    served.append('nor this')
+    assert [m['id'] for m in cache['10']] == ['100', '101']
+
+
+def test_a_dropped_connection_of_the_http_client_serves_the_cache(backend):  # noqa: F811
+    import pytest
+
+    aiohttp = pytest.importorskip('aiohttp')
+    cache = {}
+    channels = Channels('1', backend=backend, cache_store=cache)
+    first = channels['feedback']
+
+    def dropped(*args, **kwargs):
+        raise aiohttp.ServerDisconnectedError()
+
+    backend.messages = dropped
+    with pytest.warns(UserWarning, match='cached'):
+        assert channels['feedback'] == first
