@@ -989,7 +989,9 @@ class Channels(Mapping):
         else:  # the cached read, and what was posted since
             try:
                 newer = in_read_order(self._fetch(record, after=last_id))
-            except _fetch_errors() as error:  # offline, forbidden...: the cache still serves
+            except (
+                _fetch_errors()
+            ) as error:  # offline, forbidden...: the cache still serves
                 _warn_at_caller(
                     f"Could not fetch the newer messages of channel {record['id']} "
                     f"({error!r}); returning the cached ones."
