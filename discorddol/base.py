@@ -851,14 +851,15 @@ def _fetch_errors() -> tuple:
     """The errors of a fetch that has merely failed (network, HTTP, permissions).
 
     Anything else, such as a ``TypeError`` from a backend that does not take ``after``,
-    is a programming error and is not turned into a warning.
+    or the ``RuntimeError`` of a missing token, is not a failed fetch and is raised.
     """
-    errors: tuple = (OSError, NotFound)  # ``Forbidden`` is a PermissionError
+    errors: tuple = (OSError, asyncio.TimeoutError, NotFound)  # Forbidden is an OSError
     try:
+        import aiohttp
         import discord
     except ImportError:
         return errors
-    return errors + (discord.DiscordException,)
+    return errors + (discord.DiscordException, aiohttp.ClientError)
 
 
 def _warn_at_caller(message: str) -> None:

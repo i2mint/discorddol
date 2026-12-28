@@ -130,3 +130,19 @@ def test_the_lists_of_a_read_with_nothing_newer_and_of_a_failed_renewal_are_new(
         served = channels['feedback']
     served.append('nor this')
     assert [m['id'] for m in cache['10']] == ['100', '101']
+
+
+def test_a_dropped_connection_of_the_http_client_serves_the_cache(backend):  # noqa: F811
+    import pytest
+
+    aiohttp = pytest.importorskip('aiohttp')
+    cache = {}
+    channels = Channels('1', backend=backend, cache_store=cache)
+    first = channels['feedback']
+
+    def dropped(*args, **kwargs):
+        raise aiohttp.ServerDisconnectedError()
+
+    backend.messages = dropped
+    with pytest.warns(UserWarning, match='cached'):
+        assert channels['feedback'] == first
