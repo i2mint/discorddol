@@ -1,4 +1,4 @@
-> built 2026-12-28 05:37 UTC from 3ce3318 (main) · discorddol 0.0.11. Details: build_info.json
+> built 2026-12-28 05:44 UTC from 3343ad4 (main) · discorddol 0.0.12. Details: build_info.json
 
 # index.html.md
 
@@ -61,13 +61,13 @@ A bot only sees channels its role grants access to. Private channels need an exp
 
 Everything is a `collections.abc.Mapping`, so the usual idioms work: `in`, `len`, `.keys()`, `.items()`, dict comprehensions.
 
-| Store                     | Keys                           | Values                             |
-|---------------------------|--------------------------------|------------------------------------|
-| `Guilds()`                | guild name (id if ambiguous)   | a `Channels` store                 |
-| `Channels(guild_id)`      | channel name (id if ambiguous) | list of message dicts              |
-| `Channels(guild_id).info` | same keys                      | channel metadata dict              |
-| `ChannelLogs(folder)`     | channel id                     | messages written by `export-guild` |
-| `CachedAttachments()`     | channel id                     | locally cached attachment records  |
+| Store                     | Keys                                                                                            | Values                             |
+|---------------------------|-------------------------------------------------------------------------------------------------|------------------------------------|
+| `Guilds()`                | guild name (id if ambiguous: looking up a shared name raises a `KeyError` that lists the ids)   | a `Channels` store                 |
+| `Channels(guild_id)`      | channel name (id if ambiguous: looking up a shared name raises a `KeyError` that lists the ids) | list of message dicts              |
+| `Channels(guild_id).info` | same keys                                                                                       | channel metadata dict              |
+| `ChannelLogs(folder)`     | channel id                                                                                      | messages written by `export-guild` |
+| `CachedAttachments()`     | channel id                                                                                      | locally cached attachment records  |
 
 Channel lookup accepts a name, a `#name`, or an id, so all three of these are the same channel:
 
@@ -96,7 +96,7 @@ channels = Channels(
 )
 ```
 
-Use `JsonFiles` rather than `Files` — cached values are lists of dicts, not bytes — and `mk_dirs_if_missing`, since a dol file store does not make its folder. If the cache cannot be written, the fetched messages are still returned, with a warning. The cache is keyed by channel id (with `+threads` when `include_threads=True`) and survives across processes: a later read fetches only the messages posted since the newest cached one, so a second run of a long export starts from what the first one already fetched. Reads limited by `limit`, `after` or `before` are not cached. That top-up costs a few requests per channel, more when many messages are new (with `include_threads`, also the thread listing and a few per thread), edits and deletions of cached messages are not picked up, and if it fails the cached messages are returned with a warning. Clear a cache written by discorddol 0.0.8 or earlier once: it may hold partial reads.
+Use `JsonFiles` rather than `Files` — cached values are lists of dicts, not bytes — and `mk_dirs_if_missing`, since a dol file store does not make its folder. If the cache cannot be written or read, the fetched messages are still returned, with a warning (Python shows a repeated warning, the same text from the same line, only once by default: re-reading one channel with the same failure warns once; run with `-W always`, or `warnings.simplefilter('always')`, to see each). The cache is keyed by channel id (with `+threads` when `include_threads=True`) and survives across processes: a later read fetches only the messages posted since the newest cached one, so a second run of a long export starts from what the first one already fetched. Reads limited by `limit`, `after` or `before` are not cached. That top-up costs a few requests per channel, more when many messages are new (with `include_threads`, also the thread listing and a few per thread), edits and deletions of cached messages are not picked up, and if it fails the cached messages are returned with a warning. Clear a cache written by discorddol 0.0.8 or earlier once: it may hold partial reads.
 
 ## Exporting a whole server
 
@@ -1596,18 +1596,18 @@ Render a channel as readable transcript text – the form to feed an LLM.
 
 # About this build
 
-This documentation was built on **2026-12-28 05:37 UTC** from commit 3ce3318 on branch main, for **discorddol 0.0.11** (from pyproject.toml).
+This documentation was built on **2026-12-28 05:44 UTC** from commit 3343ad4 on branch main, for **discorddol 0.0.12** (from pyproject.toml).
 
 #### WARNING
 The documentation and the package may be misaligned:
 
-- The documented version (0.0.11) is behind the latest release on PyPI (0.0.12): `pip install discorddol` gives newer code than these docs describe.
+- The documented version (0.0.12) is behind the latest release on PyPI (0.0.13): `pip install discorddol` gives newer code than these docs describe.
 
 ## Source
 
 |                     |                                          |
 |---------------------|------------------------------------------|
-| Commit              | 3ce3318741d08d56b47cb68b9a5c9d6cadbba70e |
+| Commit              | 3343ad4e95b3d8ba2c11f4d388608c604bbdf653 |
 | Branch              | main                                     |
 | Tags at this commit | none                                     |
 | Working tree        | clean                                    |
@@ -1618,9 +1618,9 @@ The documentation and the package may be misaligned:
 |              |                                                                               |
 |--------------|-------------------------------------------------------------------------------|
 | Repository   | i2mint/discorddol                                                             |
-| Run          | 52232866232                                                                   |
+| Run          | 52233717468                                                                   |
 | Ref          | refs/heads/main                                                               |
-| Event commit | 3ce3318741d08d56b47cb68b9a5c9d6cadbba70e (in the history of the built commit) |
+| Event commit | 3343ad4e95b3d8ba2c11f4d388608c604bbdf653 (in the history of the built commit) |
 
 ## Tools
 
@@ -1645,13 +1645,13 @@ The documentation and the package may be misaligned:
 
 ## Package on PyPI
 
-Latest release: 0.0.12, newer than the documented version (0.0.11).
+Latest release: 0.0.13, newer than the documented version (0.0.12).
 
 ## Reproduce
 
 ```bash
 git clone https://github.com/i2mint/discorddol && cd discorddol
-git checkout 3ce3318741d08d56b47cb68b9a5c9d6cadbba70e
+git checkout 3343ad4e95b3d8ba2c11f4d388608c604bbdf653
 pip install "epythet==0.2.36"
 epythet quickstart . --ignore tests/ scrap/ examples/
 ```

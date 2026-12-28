@@ -164,11 +164,11 @@
 </thead>
 <tbody>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">Guilds()</span></code></p></td>
-<td><p>guild name (id if ambiguous)</p></td>
+<td><p>guild name (id if ambiguous: looking up a shared name raises a <code class="docutils literal notranslate"><span class="pre">KeyError</span></code> that lists the ids)</p></td>
 <td><p>a <code class="docutils literal notranslate"><span class="pre">Channels</span></code> store</p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">Channels(guild_id)</span></code></p></td>
-<td><p>channel name (id if ambiguous)</p></td>
+<td><p>channel name (id if ambiguous: looking up a shared name raises a <code class="docutils literal notranslate"><span class="pre">KeyError</span></code> that lists the ids)</p></td>
 <td><p>list of message dicts</p></td>
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">Channels(guild_id).info</span></code></p></td>
@@ -205,7 +205,7 @@
 </span><span id="line-5"><span class="p">)</span>
 </span></code></pre></div>
 </div>
-<p>Use <code class="docutils literal notranslate"><span class="pre">JsonFiles</span></code> rather than <code class="docutils literal notranslate"><span class="pre">Files</span></code> — cached values are lists of dicts, not bytes — and <code class="docutils literal notranslate"><span class="pre">mk_dirs_if_missing</span></code>, since a dol file store does not make its folder. If the cache cannot be written, the fetched messages are still returned, with a warning. The cache is keyed by channel id (with <code class="docutils literal notranslate"><span class="pre">+threads</span></code> when <code class="docutils literal notranslate"><span class="pre">include_threads=True</span></code>) and survives across processes: a later read fetches only the messages posted since the newest cached one, so a second run of a long export starts from what the first one already fetched. Reads limited by <code class="docutils literal notranslate"><span class="pre">limit</span></code>, <code class="docutils literal notranslate"><span class="pre">after</span></code> or <code class="docutils literal notranslate"><span class="pre">before</span></code> are not cached. That top-up costs a few requests per channel, more when many messages are new (with <code class="docutils literal notranslate"><span class="pre">include_threads</span></code>, also the thread listing and a few per thread), edits and deletions of cached messages are not picked up, and if it fails the cached messages are returned with a warning. Clear a cache written by discorddol 0.0.8 or earlier once: it may hold partial reads.</p>
+<p>Use <code class="docutils literal notranslate"><span class="pre">JsonFiles</span></code> rather than <code class="docutils literal notranslate"><span class="pre">Files</span></code> — cached values are lists of dicts, not bytes — and <code class="docutils literal notranslate"><span class="pre">mk_dirs_if_missing</span></code>, since a dol file store does not make its folder. If the cache cannot be written or read, the fetched messages are still returned, with a warning (Python shows a repeated warning, the same text from the same line, only once by default: re-reading one channel with the same failure warns once; run with <code class="docutils literal notranslate"><span class="pre">-W</span> <span class="pre">always</span></code>, or <code class="docutils literal notranslate"><span class="pre">warnings.simplefilter('always')</span></code>, to see each). The cache is keyed by channel id (with <code class="docutils literal notranslate"><span class="pre">+threads</span></code> when <code class="docutils literal notranslate"><span class="pre">include_threads=True</span></code>) and survives across processes: a later read fetches only the messages posted since the newest cached one, so a second run of a long export starts from what the first one already fetched. Reads limited by <code class="docutils literal notranslate"><span class="pre">limit</span></code>, <code class="docutils literal notranslate"><span class="pre">after</span></code> or <code class="docutils literal notranslate"><span class="pre">before</span></code> are not cached. That top-up costs a few requests per channel, more when many messages are new (with <code class="docutils literal notranslate"><span class="pre">include_threads</span></code>, also the thread listing and a few per thread), edits and deletions of cached messages are not picked up, and if it fails the cached messages are returned with a warning. Clear a cache written by discorddol 0.0.8 or earlier once: it may hold partial reads.</p>
 </section>
 <section id="exporting-a-whole-server">
 <h2>Exporting a whole server<a @click.prevent="window.navigator.clipboard.writeText($el.href); $el.setAttribute('data-tooltip', 'Copied!'); setTimeout(() =&gt; $el.setAttribute('data-tooltip', 'Copy link to this element'), 2000)" aria-label="Copy link to this element" class="headerlink" data-tooltip="Copy link to this element" href="#exporting-a-whole-server" x-intersect.margin.0%.0%.-70%.0%="activeSection = '#exporting-a-whole-server'">¶</a></h2>
@@ -302,7 +302,7 @@
 
 </section>
 </section>
-<p class="epythet-provenance" style="font-size:.8em;opacity:.65;margin-top:2.5em;text-align:right">built 2026-12-28 05:37 UTC from <a href="https://github.com/i2mint/discorddol/commit/3ce3318741d08d56b47cb68b9a5c9d6cadbba70e">3ce3318</a> (main) · discorddol 0.0.11 · <a href="about-this-build.html">about this build</a></p>
+<p class="epythet-provenance" style="font-size:.8em;opacity:.65;margin-top:2.5em;text-align:right">built 2026-12-28 05:44 UTC from <a href="https://github.com/i2mint/discorddol/commit/3343ad4e95b3d8ba2c11f4d388608c604bbdf653">3343ad4</a> (main) · discorddol 0.0.12 · <a href="about-this-build.html">about this build</a></p>
 </div></div><aside class="hidden text-sm xl:block" id="right-sidebar">
 <div class="sticky top-16 -mt-10 max-h-[calc(100vh-5rem)] h-full overflow-y-auto pt-6 space-y-2"><p class="font-medium">On this page</p>
 <ul>
@@ -326,7 +326,7 @@
 </div>
 </footer>
 </div>
-<script src="_static/documentation_options.js?v=0c446633"></script>
+<script src="_static/documentation_options.js?v=3bbcec59"></script>
 <script src="_static/doctools.js?v=fd6eb6e6"></script>
 <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
 <script src="_static/clipboard.min.js?v=a7894cd8"></script>
