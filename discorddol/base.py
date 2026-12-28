@@ -991,6 +991,8 @@ class Channels(Mapping):
         cache_key = record["id"] + ("+threads" if self.include_threads else "")
         try:
             cached = self.cache_store.get(cache_key)
+        except KeyError:  # a store whose get() raises for a missing key
+            cached = None
         except Exception as error:  # an unreadable store: fetch as if it were empty
             _warn_at_caller(
                 f"Could not read channel {record['id']} from the cache ({error!r}); "

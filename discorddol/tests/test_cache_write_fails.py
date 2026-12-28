@@ -34,8 +34,24 @@ class _UnreadableCache(dict):
 
 def test_a_failed_cache_read_warns_and_fetches(backend):  # noqa: F811
     channels = Channels('1', backend=backend, cache_store=_UnreadableCache())
-    with pytest.warns(UserWarning, match='cache'):
+    with pytest.warns(UserWarning, match='Could not read'):
         assert [m['id'] for m in channels['feedback']] == ['100', '101']
+
+
+class _RaisingGetCache(dict):
+    def get(self, key, default=None):
+        return self[key]  # a KeyError for a missing key
+
+
+def test_a_store_whose_get_raises_for_a_missing_key_is_a_cold_cache(backend):  # noqa: F811
+    import warnings
+
+    cache = _RaisingGetCache()
+    channels = Channels('1', backend=backend, cache_store=cache)
+    with warnings.catch_warnings():
+        warnings.simplefilter('error')
+        assert [m['id'] for m in channels['feedback']] == ['100', '101']
+    assert [m['id'] for m in cache['10']] == ['100', '101']
 
 
 def test_a_lookup_error_reads_plain_when_printed(backend):  # noqa: F811
