@@ -850,7 +850,9 @@ def _resolve_key(records: Mapping, key: str, *, kind: str) -> Optional[str]:
     named = [k for k, record in records.items() if record.get("name") == key]
     if len(named) > 1:
         ids = sorted(records[k]["id"] for k in named)
-        raise _PlainKeyError(f"Several {kind}s are named {key!r}; use one of the ids {ids}")
+        raise _PlainKeyError(
+            f"Several {kind}s are named {key!r}; use one of the ids {ids}"
+        )
     return named[0] if named else None
 
 
