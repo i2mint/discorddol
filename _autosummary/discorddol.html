@@ -275,6 +275,9 @@ Reading never changes a file; a half-written last line is ignored until the next
 <p>Keys are channel names when unambiguous, and channel ids otherwise. Lookup accepts
 either form, plus a leading <code class="docutils literal notranslate"><span class="pre">#</span></code>, so <code class="docutils literal notranslate"><span class="pre">channels['#dev']</span></code> and <code class="docutils literal notranslate"><span class="pre">channels['dev']</span></code>
 and <code class="docutils literal notranslate"><span class="pre">channels['10']</span></code> all work.</p>
+<p>With a <code class="docutils literal notranslate"><span class="pre">cache_store</span></code>, a read returns a new list, but its message dicts are the
+cache’s own when the store keeps objects in memory (a <code class="docutils literal notranslate"><span class="pre">dict</span></code>): copy a message
+before changing it. A store that serializes (<code class="docutils literal notranslate"><span class="pre">JsonFiles</span></code>) hands out fresh ones.</p>
 <p>A forum or a category has no messages of its own, so it maps to an empty list; with
 <code class="docutils literal notranslate"><span class="pre">include_threads=True</span></code> a forum maps to the messages of its posts.</p>
 <div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><code><span id="line-1"><span class="gp">&gt;&gt;&gt; </span><span class="n">backend</span> <span class="o">=</span> <span class="n">DictBackend</span><span class="p">(</span>
@@ -819,7 +822,7 @@ lacks permission to see. Cross-check a candidate against
 </div>
 </footer>
 </div>
-<script src="../_static/documentation_options.js?v=a83ce22a"></script>
+<script src="../_static/documentation_options.js?v=0c446633"></script>
 <script src="../_static/doctools.js?v=fd6eb6e6"></script>
 <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
 <script src="../_static/clipboard.min.js?v=a7894cd8"></script>

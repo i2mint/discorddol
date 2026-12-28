@@ -1,4 +1,4 @@
-> built 2026-12-23 16:42 UTC from 6c84b3c (main) · discorddol 0.0.10. Details: build_info.json
+> built 2026-12-28 05:37 UTC from 3ce3318 (main) · discorddol 0.0.11. Details: build_info.json
 
 # index.html.md
 
@@ -316,6 +316,10 @@ Mapping of one guild’s channels: key -> list of message dicts.
 Keys are channel names when unambiguous, and channel ids otherwise. Lookup accepts
 either form, plus a leading `#`, so `channels['#dev']` and `channels['dev']`
 and `channels['10']` all work.
+
+With a `cache_store`, a read returns a new list, but its message dicts are the
+cache’s own when the store keeps objects in memory (a `dict`): copy a message
+before changing it. A store that serializes (`JsonFiles`) hands out fresh ones.
 
 A forum or a category has no messages of its own, so it maps to an empty list; with
 `include_threads=True` a forum maps to the messages of its posts.
@@ -819,6 +823,10 @@ Mapping of one guild’s channels: key -> list of message dicts.
 Keys are channel names when unambiguous, and channel ids otherwise. Lookup accepts
 either form, plus a leading `#`, so `channels['#dev']` and `channels['dev']`
 and `channels['10']` all work.
+
+With a `cache_store`, a read returns a new list, but its message dicts are the
+cache’s own when the store keeps objects in memory (a `dict`): copy a message
+before changing it. A store that serializes (`JsonFiles`) hands out fresh ones.
 
 A forum or a category has no messages of its own, so it maps to an empty list; with
 `include_threads=True` a forum maps to the messages of its posts.
@@ -1588,18 +1596,18 @@ Render a channel as readable transcript text – the form to feed an LLM.
 
 # About this build
 
-This documentation was built on **2026-12-23 16:42 UTC** from commit 6c84b3c on branch main, for **discorddol 0.0.10** (from pyproject.toml).
+This documentation was built on **2026-12-28 05:37 UTC** from commit 3ce3318 on branch main, for **discorddol 0.0.11** (from pyproject.toml).
 
 #### WARNING
 The documentation and the package may be misaligned:
 
-- The documented version (0.0.10) is behind the latest release on PyPI (0.0.11): `pip install discorddol` gives newer code than these docs describe.
+- The documented version (0.0.11) is behind the latest release on PyPI (0.0.12): `pip install discorddol` gives newer code than these docs describe.
 
 ## Source
 
 |                     |                                          |
 |---------------------|------------------------------------------|
-| Commit              | 6c84b3ce8cca9f4437640ba273450449a0b3cc7a |
+| Commit              | 3ce3318741d08d56b47cb68b9a5c9d6cadbba70e |
 | Branch              | main                                     |
 | Tags at this commit | none                                     |
 | Working tree        | clean                                    |
@@ -1610,15 +1618,15 @@ The documentation and the package may be misaligned:
 |              |                                                                               |
 |--------------|-------------------------------------------------------------------------------|
 | Repository   | i2mint/discorddol                                                             |
-| Run          | 51384585363                                                                   |
+| Run          | 52232866232                                                                   |
 | Ref          | refs/heads/main                                                               |
-| Event commit | 6c84b3ce8cca9f4437640ba273450449a0b3cc7a (in the history of the built commit) |
+| Event commit | 3ce3318741d08d56b47cb68b9a5c9d6cadbba70e (in the history of the built commit) |
 
 ## Tools
 
 |          |         |
 |----------|---------|
-| epythet  | 0.2.29  |
+| epythet  | 0.2.36  |
 | Sphinx   | 9.1.1   |
 | docutils | 0.22.4  |
 | Python   | 3.12.16 |
@@ -1637,14 +1645,14 @@ The documentation and the package may be misaligned:
 
 ## Package on PyPI
 
-Latest release: 0.0.11, newer than the documented version (0.0.10).
+Latest release: 0.0.12, newer than the documented version (0.0.11).
 
 ## Reproduce
 
 ```bash
 git clone https://github.com/i2mint/discorddol && cd discorddol
-git checkout 6c84b3ce8cca9f4437640ba273450449a0b3cc7a
-pip install "epythet==0.2.29"
+git checkout 3ce3318741d08d56b47cb68b9a5c9d6cadbba70e
+pip install "epythet==0.2.36"
 epythet quickstart . --ignore tests/ scrap/ examples/
 ```
 

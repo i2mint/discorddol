@@ -71,6 +71,10 @@ Keys are channel names when unambiguous, and channel ids otherwise. Lookup accep
 either form, plus a leading `#`, so `channels['#dev']` and `channels['dev']`
 and `channels['10']` all work.
 
+With a `cache_store`, a read returns a new list, but its message dicts are the
+cache’s own when the store keeps objects in memory (a `dict`): copy a message
+before changing it. A store that serializes (`JsonFiles`) hands out fresh ones.
+
 A forum or a category has no messages of its own, so it maps to an empty list; with
 `include_threads=True` a forum maps to the messages of its posts.
 
