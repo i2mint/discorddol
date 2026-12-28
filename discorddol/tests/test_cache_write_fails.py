@@ -25,3 +25,21 @@ def test_the_readme_persistent_cache_works_on_first_use(backend, tmp_path):  # n
     channels = Channels('1', backend=backend, cache_store=cache)
     assert [m['id'] for m in channels['feedback']] == ['100', '101']
     assert [m['id'] for m in cache['10']] == ['100', '101']
+
+
+class _UnreadableCache(dict):
+    def get(self, key, default=None):
+        raise OSError("unreadable cache")
+
+
+def test_a_failed_cache_read_warns_and_fetches(backend):  # noqa: F811
+    channels = Channels('1', backend=backend, cache_store=_UnreadableCache())
+    with pytest.warns(UserWarning, match='cache'):
+        assert [m['id'] for m in channels['feedback']] == ['100', '101']
+
+
+def test_a_lookup_error_reads_plain_when_printed(backend):  # noqa: F811
+    channels = Channels('1', backend=backend)
+    with pytest.raises(KeyError) as missing:
+        channels['no-such-channel']
+    assert str(missing.value).startswith('No channel')

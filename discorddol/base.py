@@ -828,6 +828,13 @@ def _dflt_backend(backend, token):
 # --------------------------------------------------------------------------------------
 
 
+class _PlainKeyError(KeyError):
+    """A ``KeyError`` that prints its message as it is, without the quotes of a key."""
+
+    def __str__(self) -> str:
+        return str(self.args[0]) if len(self.args) == 1 else super().__str__()
+
+
 def _resolve_key(records: Mapping, key: str, *, kind: str) -> Optional[str]:
     """The store key of ``key``: a store key, an id, or a name only one record has.
 
@@ -843,7 +850,7 @@ def _resolve_key(records: Mapping, key: str, *, kind: str) -> Optional[str]:
     named = [k for k, record in records.items() if record.get("name") == key]
     if len(named) > 1:
         ids = sorted(records[k]["id"] for k in named)
-        raise KeyError(f"Several {kind}s are named {key!r}; use one of the ids {ids}")
+        raise _PlainKeyError(f"Several {kind}s are named {key!r}; use one of the ids {ids}")
     return named[0] if named else None
 
 
@@ -964,7 +971,7 @@ class Channels(Mapping):
         store_key = _resolve_key(records, key, kind="channel")
         if store_key is not None:
             return store_key
-        raise KeyError(
+        raise _PlainKeyError(
             f"No channel {key!r} in guild {self.guild_id}. "
             f"Available: {sorted(records)[:20]}" + ("..." if len(records) > 20 else "")
         )
@@ -982,7 +989,14 @@ class Channels(Mapping):
             return messages[::-1] if newest_first else list(messages)
 
         cache_key = record["id"] + ("+threads" if self.include_threads else "")
-        cached = self.cache_store.get(cache_key)
+        try:
+            cached = self.cache_store.get(cache_key)
+        except Exception as error:  # an unreadable store: fetch as if it were empty
+            _warn_at_caller(
+                f"Could not read channel {record['id']} from the cache ({error!r}); "
+                "fetching it."
+            )
+            cached = None
         last_id = _last_message_id(cached) if cached else None
         if last_id is None:
             messages = in_read_order(self._fetch(record))
@@ -1093,7 +1107,7 @@ class Guilds(Mapping):
         store_key = _resolve_key(records, key, kind="guild")
         if store_key is not None:
             return store_key
-        raise KeyError(f"No guild {key!r}. Available: {sorted(records)}")
+        raise _PlainKeyError(f"No guild {key!r}. Available: {sorted(records)}")
 
     def __getitem__(self, key) -> Channels:
         record = self._records()[self._resolve(key)]

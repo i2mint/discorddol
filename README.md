@@ -59,8 +59,8 @@ Everything is a `collections.abc.Mapping`, so the usual idioms work: `in`, `len`
 
 | Store | Keys | Values |
 |---|---|---|
-| `Guilds()` | guild name (id if ambiguous) | a `Channels` store |
-| `Channels(guild_id)` | channel name (id if ambiguous) | list of message dicts |
+| `Guilds()` | guild name (id if ambiguous: looking up a shared name raises a `KeyError` that lists the ids) | a `Channels` store |
+| `Channels(guild_id)` | channel name (id if ambiguous: looking up a shared name raises a `KeyError` that lists the ids) | list of message dicts |
 | `Channels(guild_id).info` | same keys | channel metadata dict |
 | `ChannelLogs(folder)` | channel id | messages written by `export-guild` |
 | `CachedAttachments()` | channel id | locally cached attachment records |
@@ -92,7 +92,7 @@ channels = Channels(
 )
 ```
 
-Use `JsonFiles` rather than `Files` — cached values are lists of dicts, not bytes — and `mk_dirs_if_missing`, since a dol file store does not make its folder. If the cache cannot be written, the fetched messages are still returned, with a warning. The cache is keyed by channel id (with `+threads` when `include_threads=True`) and survives across processes: a later read fetches only the messages posted since the newest cached one, so a second run of a long export starts from what the first one already fetched. Reads limited by `limit`, `after` or `before` are not cached. That top-up costs a few requests per channel, more when many messages are new (with `include_threads`, also the thread listing and a few per thread), edits and deletions of cached messages are not picked up, and if it fails the cached messages are returned with a warning. Clear a cache written by discorddol 0.0.8 or earlier once: it may hold partial reads.
+Use `JsonFiles` rather than `Files` — cached values are lists of dicts, not bytes — and `mk_dirs_if_missing`, since a dol file store does not make its folder. If the cache cannot be written or read, the fetched messages are still returned, with a warning (Python shows a warning once per place in the code by default, so in a loop over channels only the first failure is printed: run with `-W always`, or `warnings.simplefilter('always')`, to see each). The cache is keyed by channel id (with `+threads` when `include_threads=True`) and survives across processes: a later read fetches only the messages posted since the newest cached one, so a second run of a long export starts from what the first one already fetched. Reads limited by `limit`, `after` or `before` are not cached. That top-up costs a few requests per channel, more when many messages are new (with `include_threads`, also the thread listing and a few per thread), edits and deletions of cached messages are not picked up, and if it fails the cached messages are returned with a warning. Clear a cache written by discorddol 0.0.8 or earlier once: it may hold partial reads.
 
 ## Exporting a whole server
 
